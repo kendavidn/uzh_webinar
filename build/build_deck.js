@@ -97,7 +97,6 @@ function source(s, text) {
 
 const PAGE = `${SITE}/paper_explorer.html`;
 const EXER = `${SITE}/teach_your_way_exercise.html`;
-const MENU = `${SITE}/element_menu.html`;
 function codeBox(s, text, x, y, w, h, size) {
   s.addText(text, { x, y, w, h, fontFace: "Courier New", fontSize: size || 10, color: H.tealDk, valign: "middle", margin: 8, isTextBox: true,
     shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.06, fill: { color: H.tealXlt }, line: { color: H.tealLt } });
@@ -520,7 +519,7 @@ issueSlide(5, "Privacy limitations",
 }
 {
   const s = content("Resources", "Wrap-up", "Share the links in the chat.");
-  const res = [["Today's pages", [`Sample explorer: ${PAGE}`, `Exercise: ${EXER}`, `Element menu: ${MENU}`]],
+  const res = [["Today's pages", [`Sample explorer: ${PAGE}`, `Exercise: ${EXER}`]],
                ["Tools", ["NotebookLM (audio, video, quizzes from your sources): notebooklm.google.com", "ElevenLabs (voices, dialogue, music): elevenlabs.io", "webR (R in the browser): docs.r-wasm.org/webr · Pyodide (Python): pyodide.org", "Libraries: cdnjs.com · jsdelivr.com · Netlify Drop: app.netlify.com/drop"]],
                ["Further reading", ["Learn Your Way: research.google/blog/learn-your-way-reimagining-textbooks-with-generative-ai", "The unreasonable effectiveness of HTML: claude.dev/blog/using-claude-code-the-unreasonable-effectiveness-of-html", "The paper: Nwosu et al., Nat Commun 12, 5851 (2021), doi.org/10.1038/s41467-021-25946-0"]]];
   let y = 1.0;

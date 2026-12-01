@@ -50,13 +50,13 @@ Open the [sample page](paper_explorer.html){target="_blank"}. It explains one me
 
 ### 2. Pick 3 or 4 elements
 
-From the [element menu](element_menu.html){target="_blank"}, choose **three or four** elements that suit your method, including at least one interactive one (chart, calculator, simulation, live code, AI tutor or quiz).
+In the [sample explorer](paper_explorer.html){target="_blank"}, look through the numbered elements and choose **three or four** that suit your method, including at least one interactive one (chart, calculator, simulation, live code, AI tutor or quiz).
 
 Fewer is better: you need time to check each element, not just to generate it.
 
 ### 3. Build your main prompt
 
-Copy the **starter** from the element menu, fill in the brackets, then paste the line for each element you picked underneath it. Your main prompt will look something like this:
+Open **1 · Paper summary** in the sample explorer and click **··· How to prompt this**: that is the starter. Copy it, fill in the brackets, then paste the prompt line of each element you picked (from its own **How to prompt this** button) underneath it. Your main prompt will look something like this:
 
 ```markdown
 I want to teach why our survey model needs a random intercept per household
@@ -86,7 +86,7 @@ Attach your sources and send the prompt. When the model gives you the page:
 
 ### 5. Check each element, then go back and forth
 
-Work through the checklist for each element in the [element menu](element_menu.html){target="_blank"}. Then tell the model exactly what to fix, one thing at a time, for example:
+Work through the **Checks to run** for each element (under its **How to prompt this** button in the [sample explorer](paper_explorer.html){target="_blank"}). Then tell the model exactly what to fix, one thing at a time, for example:
 
 ```markdown
 In section 3, the answer to question 2 is wrong: the paper says the reference
@@ -103,7 +103,7 @@ One giant, detailed prompt is hard to write and hard to check. Short pieces let 
 
 ### 6. Optional: media made elsewhere
 
-If you have time, make an image, an audio summary or a video with the **separate prompts** in Part B of the element menu, check it, then ask the model to add it to your page.
+If you have time, make an image, an audio summary or a video with the separate agent prompts under **How to prompt this** for the video and audio (8 and 9) in the sample explorer, check it, then ask the model to add it to your page.
 
 ## Group discussion (last 10 min of the breakout room)
 
