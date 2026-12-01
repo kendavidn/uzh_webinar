@@ -22,6 +22,7 @@ const row = (g, v) => L.push(`| ${g} | ${v[0][0]} (${v[0][1]}–${v[0][2]}) | ${
 row("Overall", TAB2.overall); for (const k of ["age","sex","nb"]) for (const g in TAB2[k]) row(k === "sex" ? E[g] : g, TAB2[k][g]);
 L.push("", `## ${E.liver}`, "", E.r_note, "");
 ["Count","By sex","Plot"].forEach((n, i) => L.push(`**${n}**`, "", "```r", R_EX[i], "```", ""));
+L.push(E.r_next, "");
 L.push(`## ${E.sim}`, "", E.sim_note, "", `Sliders: ${E.sim_obs} (31.3%); ${E.sim_se} (91.5%); ${E.sim_sp} (93.5%).`, "",
   `Results shown: ${E.sim_true}; ${E.sim_people}. With the paper's values: 29.2% and about 126,000 people.`, "");
 L.push(`## ${E.quiz}`, "");

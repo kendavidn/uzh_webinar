@@ -12,7 +12,7 @@ format:
     toc-location: left
 ---
 
-**How to use this menu:** start with the starter, then paste the line for each element you picked (three or four) underneath it. That is your main prompt. You can see every element working on the [sample page](method_explainer.html){target="_blank"}.
+**How to use this menu:** start with the starter, then paste the line for each element you picked (three or four) underneath it. That is your main prompt. You can see every element working on the [sample page](paper_explorer.html){target="_blank"}.
 
 The prompts are deliberately short and non-technical. Change the words in brackets, and add anything you care about. The model works out the details.
 

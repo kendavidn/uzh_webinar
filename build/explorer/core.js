@@ -25,10 +25,12 @@ en:{
  dl_svg:"Download SVG", dl_png:"Download PNG",
  ch_age:"Age", ch_sex:"Sex", ch_nb:"Neighbourhood", ch_crude:"As tested", ch_adj:"Adjusted", ch_x:"% with antibodies", ch_note:"Adjusted = reweighted to the city's age and sex mix and corrected for test accuracy. Lines show 95% confidence intervals. Source: Table 2 of the paper.",
  female:"Female", male:"Male", overall:"Overall",
- r_note:"The survey data are loaded as df. Edit the code and run it again. R and the tidyverse load when the page opens, which takes about a minute.",
+ advanced:"Advanced",
+ r_note:"This code runs in your browser with webR, a version of R built for web pages. You don't need R installed, but you need internet access when the page opens: it downloads R and the tidyverse, which takes about a minute. After that, everything runs on your own computer. The survey data are loaded as df. Edit the code and press Run.",
+ r_next:"In the survey, 31% of people tested positive (the Count example above). But the test makes mistakes, so this is not quite the share who were really infected. The next section uses R to correct for that.",
  r_ex1:"Count", r_ex2:"By sex", r_ex3:"Plot", run:"▶ Run", reset:"Reset",
  st_idle:"Starting R…", st_start:"Starting R…", st_pkgs:"Loading the tidyverse…", st_inst:"Installing packages…", st_tidy_err:"The tidyverse could not load", st_ready:"R and the tidyverse are ready", st_run:"Running…", st_err:"R could not start",
- sim_note:"Tests make mistakes, so the share who test positive is not the share who were infected. Move the sliders: each change rewrites and reruns the R code below.",
+ sim_note:"The test misses some infections (its sensitivity) and wrongly flags some people who were never infected (its specificity). The code below uses a standard formula to turn the share who tested positive into an estimate of the share who were really infected, and of how many people that is in the district. Move a slider and the code is rewritten and rerun.",
  sim_obs:"Tested positive (after age–sex reweighting)", sim_se:"Sensitivity: positives the test catches", sim_sp:"Specificity: negatives the test gets right",
  sim_true:"estimated share infected", sim_people:"estimated people infected in the district", sim_paper:"Paper's values",
  q_check:"Check", q_next:"Next", q_prev:"Back", q_reset:"Start over", q_done:"{s} of {n} correct", q_right:"Correct.", q_wrong:"Not quite.", q_type:"Your answer", q_drag:"Drag the definitions so each sits next to its term.", q_of:"Question {i} of {n}",
@@ -79,10 +81,13 @@ function infoHTML(id){
   return (h.n ? `<p>${esc(h.n)}</p>` : "") + `<b>Prompt</b><pre>${esc(h.p)}</pre>`
     + (h.p2 ? `<p>${esc(h.n2)}</p><pre>${esc(h.p2)}</pre>` : "") + `<b>Checks to run</b><ul>${h.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
 }
+// elements are numbered in page order; video and audio are flagged as advanced
+const ELNUM = {}, ADV = new Set(["video", "audio"]);
+const advTag = id => ADV.has(id) ? `<span class="adv" data-t="advanced"></span>` : "";
 function frame(box){
-  const id = box.dataset.el;
+  const id = box.dataset.el; ELNUM[id] = Object.keys(ELNUM).length + 1;
   box.classList.add("el"); box.id = "el-" + id;
-  box.innerHTML = `<h2 data-t="${id}"></h2><button class="dots" aria-expanded="false">··· How to prompt this</button><div class="info" hidden>${infoHTML(id)}</div><div class="body"></div>`;
+  box.innerHTML = `<h2><span class="num">${ELNUM[id]}</span><span data-t="${id}"></span>${advTag(id)}</h2><button class="dots" aria-expanded="false">··· How to prompt this</button><div class="info" hidden>${infoHTML(id)}</div><div class="body"></div>`;
   const b = box.querySelector(".dots"), info = box.querySelector(".info");
   b.onclick = () => { info.hidden = !info.hidden; b.setAttribute("aria-expanded", !info.hidden); };
   return box.querySelector(".body");
@@ -316,7 +321,7 @@ C.liver = body => {
   body.innerHTML = `<p class="small muted" data-t="r_note"></p>
     <div class="cell"><div class="cellbar"><span class="badge">R</span><span class="ctl"></span><span class="grow"></span><span class="st"></span><button class="btn run" data-t="run"></button><button class="btn rs" data-t="reset"></button></div>
     <textarea class="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="R code"></textarea></div>
-    <div class="out"><pre class="muted">…</pre></div>`;
+    <div class="out"><pre class="muted">…</pre></div><p class="next" data-t="r_next"></p>`;
   const ta = body.querySelector("textarea"), out = body.querySelector(".out"), run = body.querySelector(".run"), reset = body.querySelector(".rs"), ctl = body.querySelector(".ctl");
   body.querySelector(".st").appendChild(statusEl());
   const set = editor(ta); set(R_EX[0]);
@@ -493,11 +498,15 @@ C.slides = body => {
 };
 
 /* ---------- media ---------- */
-C.video = body => { body.innerHTML = `<video controls preload="none" poster="assets/explorer_video_poster.jpg" src="assets/explorer_video_en.mp4"></video>`; };
+// media are hosted on Google Drive and embedded with Drive's player
+const DRIVE = id => `https://drive.google.com/file/d/${id}/preview`;
+const MEDIA = {video:"1tKtbeu-MEnPSAFvVdi6jd8DMRuLmbmg7", podcast:"1_7-4MSNaNIFmJ_DIp6SidzC3ahC-_YP4", audio:"1E1RfpBVtAsMek5X2lIpTFeki4mwNmdd1"};
+const driveFrame = (id, title, cls="vframe") => `<iframe class="${cls}" src="${DRIVE(id)}" title="${title}" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>`;
+C.video = body => { body.innerHTML = driveFrame(MEDIA.video, "Narrated video of the slides"); };
 C.audio = body => { const lines = JSON.parse($("d-transcript").textContent).split("\n").filter(Boolean).map(l => { const m = l.match(/^(\w+): (.*)$/); return m ? `<p><b>${esc(m[1])}:</b> ${esc(m[2])}</p>` : `<p>${esc(l)}</p>`; }).join("");
   body.innerHTML = `<p class="small muted">A two-person conversation about the paper (2 minutes), with the script on screen.</p>
-    <video controls preload="none" poster="assets/explorer_podcast_poster.jpg" src="assets/explorer_podcast_video_en.mp4"><track kind="captions" srclang="en" label="English" src="assets/explorer_audio_en.vtt"></video>
-    <p class="small muted" style="margin:12px 0 4px">Audio only</p><audio controls preload="none" src="assets/explorer_audio_en.m4a"></audio>
+    ${driveFrame(MEDIA.podcast, "Podcast video with captions")}
+    <p class="small muted" style="margin:12px 0 4px">Audio only</p>${driveFrame(MEDIA.audio, "Podcast audio", "aframe")}
     <details style="margin-top:8px"><summary class="small" data-t="tr" style="cursor:pointer;color:var(--accent)"></summary><div class="transcript">${lines}</div></details>`; };
 
 /* ---------- data + source ---------- */

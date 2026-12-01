@@ -1,4 +1,4 @@
-"""Build the paper explorer (Learn Your Way layout) from shared core files, as one self-contained HTML file (apart from the MP4s and audio)."""
+"""Build the paper explorer (Learn Your Way layout) from shared core files, as one self-contained HTML file (video and audio are embedded from Google Drive)."""
 import json, pathlib
 here = pathlib.Path(__file__).parent; root = here.parent.parent; repo = root
 core_css = (here / "core.css").read_text(); core_js = (here / "core.js").read_text()
@@ -28,11 +28,8 @@ subprocess.run(["node", str(here / "export_text.js")], check=True)
 subprocess.run(["pandoc", "paper_explorer_text.md", "-o", "paper_explorer_text.docx"], cwd=root / "assets", check=True)
 def data_uri(name, mime):
     return f"data:{mime};base64," + base64.b64encode((root / "assets" / name).read_bytes()).decode()
-# everything except the MP4s and the audio goes inside the HTML
+# the text downloads go inside the HTML; video and audio are embedded from Google Drive
 INLINE = {
-    'poster="assets/explorer_video_poster.jpg"': f'poster="{data_uri("explorer_video_poster.jpg", "image/jpeg")}"',
-    'poster="assets/explorer_podcast_poster.jpg"': f'poster="{data_uri("explorer_podcast_poster.jpg", "image/jpeg")}"',
-    'src="assets/explorer_audio_en.vtt"': f'src="{data_uri("explorer_audio_en.vtt", "text/vtt")}"',
     'href="assets/paper_explorer_text.md" download': f'href="{data_uri("paper_explorer_text.md", "text/markdown;charset=utf-8")}" download="paper_explorer_text.md"',
     'href="assets/paper_explorer_text.docx" download': f'href="{data_uri("paper_explorer_text.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")}" download="paper_explorer_text.docx"',
 }

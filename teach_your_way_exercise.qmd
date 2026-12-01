@@ -46,7 +46,7 @@ You can also use this to learn a method that's new to you, but then you can't ea
 
 ### 1. Look at the sample page (3 min)
 
-Open the [sample page](method_explainer.html){target="_blank"}. It explains one method from the Yaoundé paper with 17 numbered artifacts. Switch on **Show prompts & checks** at the top to see the short prompt behind each artifact and how it was checked.
+Open the [sample page](paper_explorer.html){target="_blank"}. It explains one method from the Yaoundé paper with 17 numbered artifacts. Switch on **Show prompts & checks** at the top to see the short prompt behind each artifact and how it was checked.
 
 ### 2. Pick 3 or 4 elements
 

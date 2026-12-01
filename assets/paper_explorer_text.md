@@ -61,7 +61,7 @@ Adjusted = reweighted to the city's age and sex mix and corrected for test accur
 
 ## Live R code
 
-The survey data are loaded as df. Edit the code and run it again. R and the tidyverse load when the page opens, which takes about a minute.
+This code runs in your browser with webR, a version of R built for web pages. You don't need R installed, but you need internet access when the page opens: it downloads R and the tidyverse, which takes about a minute. After that, everything runs on your own computer. The survey data are loaded as df. Edit the code and press Run.
 
 **Count**
 
@@ -103,9 +103,11 @@ df |>
   theme_minimal(base_size = 14)
 ```
 
+In the survey, 31% of people tested positive (the Count example above). But the test makes mistakes, so this is not quite the share who were really infected. The next section uses R to correct for that.
+
 ## Interactive simulation
 
-Tests make mistakes, so the share who test positive is not the share who were infected. Move the sliders: each change rewrites and reruns the R code below.
+The test misses some infections (its sensitivity) and wrongly flags some people who were never infected (its specificity). The code below uses a standard formula to turn the share who tested positive into an estimate of the share who were really infected, and of how many people that is in the district. Move a slider and the code is rewritten and rerun.
 
 Sliders: Tested positive (after age–sex reweighting) (31.3%); Sensitivity: positives the test catches (91.5%); Specificity: negatives the test gets right (93.5%).
 
