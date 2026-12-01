@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper explorer: exercise</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1f2933;--head:#102a43;--muted:#52606d;--faint:#9aa5b1;--line:#e4e7eb;--soft:#f5f7fa;--accent:#0b6e99;--peach:#fff6f1;--peachline:#f0c9b8;--rust:#b4533a}
+*{box-sizing:border-box}
+body{margin:0;background:#f8f5f1;color:var(--ink);font:17px/1.65 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.sheet{max-width:820px;margin:28px auto 60px;background:#fff;border-radius:14px;padding:40px 48px}
+@media (max-width:700px){.sheet{margin:0;border-radius:0;padding:24px 18px}}
+h1,h2,h3{color:var(--head);line-height:1.25;letter-spacing:-.01em}
+h1{font-size:1.9rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 24px}
+h2{font-size:1.3rem;margin:40px 0 10px;padding-top:28px;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:26px 0 6px;display:flex;align-items:center;gap:10px}
+.n{flex:none;display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--peach);border:1px solid var(--peachline);color:var(--rust);font-size:.8rem;font-weight:700}
+.time{font-weight:400;color:var(--faint);font-size:.85rem}
+a{color:var(--accent)}
+ul,ol{padding-left:1.3rem}
+li{margin:4px 0}
+.note{border-radius:10px;padding:12px 16px;margin:16px 0;font-size:.95rem}
+.note b{display:block;color:var(--head);margin-bottom:2px}
+.warn{background:#fdf1ef;border:1px solid #f3b8b2}
+.tip{background:#eef6fa;border:1px solid #c5dfec}
+.small{font-size:.92rem;color:var(--muted)}
+dl{margin:10px 0 14px}
+dt{font-weight:700;color:var(--head);margin-top:10px}
+dd{margin:2px 0 0 0;padding-left:14px;border-left:2px solid var(--peachline);font-size:.95rem}
+.adv{display:inline-block;font-size:.72rem;font-weight:600;color:#6b46c1;background:#f3effc;border:1px solid #d6cbf3;border-radius:999px;padding:1px 8px;vertical-align:2px}
+.go{display:inline-block;margin:6px 0 0;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;border-radius:10px;padding:10px 18px}
+.go:hover{background:#095a7d}
+.pbox{position:relative;margin:10px 0 14px}
+pre{white-space:pre-wrap;background:#fbfaf8;border:1px solid var(--line);border-radius:8px;padding:12px 76px 12px 14px;margin:0;font:.82rem/1.6 "JetBrains Mono",ui-monospace,Menlo,monospace;font-variant-ligatures:none}
+.copy{position:absolute;top:8px;right:8px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 9px;font:inherit;font-size:.75rem;color:var(--muted);cursor:pointer}
+.copy:hover{border-color:#d9644a;color:var(--rust)}
+.copy.done{border-color:#1d7a46;color:#1d7a46}
+code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:.88em;background:var(--soft);border-radius:4px;padding:1px 5px}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<h1>Build a paper explorer</h1>
+<p class="sub">UZH webinar, session 2 · Small-group exercise</p>
+
+<h2>Step 1 · Explore the example <span class="time">5 min</span></h2>
+<p><a class="go" href="paper_explorer.html" target="_blank">Open the example explorer →</a></p>
+<p>It explains one paper (COVID-19 antibodies in Yaoundé) with 12 features in 5 tabs:</p>
+<dl>
+  <dt>Explore</dt>
+  <dd><b>Paper summary:</b> title, authors, key numbers and a short summary.<br>
+      <b>Visual abstract:</b> a diagram of the main findings.<br>
+      <b>Interactive charts:</b> buttons switch the chart between groups and between raw and adjusted values.<br>
+      <b>Live R code:</b> run the example code on the study data, or write your own.<br>
+      <b>Interactive simulation:</b> sliders change values in the R code, which reruns to update the estimate.</dd>
+  <dt>Learn</dt>
+  <dd><b>Quiz:</b> three short quizzes that unlock in order, with a progress tracker.<br>
+      <b>Flashcards:</b> key terms on flip cards, with progress saved.</dd>
+  <dt>Watch &amp; listen <span class="adv">Advanced</span></dt>
+  <dd><b>Video:</b> narrated slides with an AI voice.<br>
+      <b>Podcast:</b> a two-voice conversation about the paper, as audio and captioned video.</dd>
+  <dt>Slides</dt>
+  <dd><b>Slide deck:</b> about 10 slides, with a PDF download.</dd>
+  <dt>Data</dt>
+  <dd><b>Data table:</b> search, sort and download the study data.<br>
+      <b>Source:</b> citation and QR code.</dd>
+</dl>
+<p>Each feature has a <b>··· How to prompt this</b> button with a prompt template and the checks we ran. The example was built with Claude (Opus 5.5) over many rounds of back and forth; the templates are a starting point, not the exact prompts. Note which features you would like for your own paper.</p>
+
+<h2>Step 2 · Choose your paper</h2>
+<p>Pick a paper you know well: one you wrote, or one you could teach. Download the PDF, plus the data or supplementary files if you want live code or a data table.</p>
+<div class="note warn">Published papers and public data only. No unpublished manuscripts or participant data.</div>
+
+<h2>Step 3 · Draft your prompt</h2>
+<ol>
+  <li>Copy the starter from <b>1 · Paper summary → How to prompt this</b> and fill in <code>[FINDING]</code>.</li>
+  <li>Pick <b>3–4 features</b> and paste their prompt lines underneath, filling in any brackets.</li>
+  <li>Attach the PDF (and the data, if you have it) and send.</li>
+</ol>
+<p class="small"><b>Video or audio</b> <span class="adv">Advanced</span>: make it in a separate chat that can run code, with an ElevenLabs key (prompts under features 8 and 9). Upload the file to Google Drive, set sharing to “Anyone with the link”, and give the link to your explorer chat.</p>
+
+<h2>Step 4 · Go back and forth <span class="time">rest of the time</span></h2>
+<ul>
+  <li><b>Download the file and open it in your browser.</b> The chat preview often blocks parts of the page.</li>
+  <li><b>Check each feature</b>, using the checks under its <b>How to prompt this</b> button as a guide.</li>
+  <li><b>Fix one thing at a time</b>: tell the model exactly what is wrong and ask for the full updated file.</li>
+  <li><b>Keep versions:</b> ask the model to number each file, e.g. <code>my_paper_explorer_v2.html</code>.</li>
+</ul>
+
+<h2>As a group <span class="time">last 10 min</span></h2>
+<ul>
+  <li>Show your explorer. Which feature worked best?</li>
+  <li>What did your checks catch?</li>
+  <li>Would you share it as it is?</li>
+</ul>
+
+</div>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  const txt = b.nextElementSibling.textContent; let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; }
+  catch(e){ const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); try { ok = document.execCommand("copy"); } catch(_){} ta.remove(); }
+  b.textContent = ok ? "Copied" : "Select and copy"; b.classList.toggle("done", ok);
+  setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1600);
+});
+</script>
+</body>
+</html>

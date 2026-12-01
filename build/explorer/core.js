@@ -42,46 +42,47 @@ en:{
 const t = (k, v) => { let s = (T[LANG] && T[LANG][k]) ?? T.en[k] ?? k; if (v) for (const a in v) s = s.replace("{"+a+"}", v[a]); return s; };
 const num = (x, d=1) => { const s = x.toFixed(d); return LANG === "fr" ? s.replace(".", ",") : s; };
 
-/* ---------------- how each element was built ---------------- */
+/* ---------------- how each feature was built ---------------- */
 const STARTER = `I want to create a paper explorer for a lay audience of the attached paper, with a focus on [FINDING].
 
 Make it a single web page, as one index.html file I can download. Don't try to deploy it.
 
 Also give me all the text used on the page as a well-formatted Markdown file and a Word document, so I can make edits if needed and hand them back to you.
 
-Style should be light mode and minimalist, with sections arranged nicely.
+Style should be elegant, light mode and minimalist, with sections arranged nicely.
 
 Here are the sections:`;
 const HOW = {
- findings:{p:STARTER+`\n\n- A paper summary with the title and authors, 3–4 headline numbers or findings (nicely formatted) and a short summary.`, c:["Compare the title and authors with PubMed.", "Trace every number to the paper.", "Look for overclaiming, e.g. “had antibodies”, not “were immune”."]},
- abstract:{p:`- An elegant, detailed SVG visual abstract with a download button.`, c:["Check each label and number against the paper.", "Download it and open the file."]},
- chart:{p:`- Interactive charts of Table 2 (antibodies by age, sex and neighbourhood), where readers can switch between groups and between crude and adjusted values.`, c:["Paste the table values in yourself rather than letting the model read them from an image.", "Spot-check the highest and lowest bars against the table."]},
- liver:{p:`- An editable box that runs R code on the study data (also attached) in the browser using webR (or Python with Pyodide), with the tidyverse loaded and a few starter examples, including a ggplot2 plot.`, c:["Run every example and compare with R on your computer (302 of 971 positive).", "Type an error on purpose: it should show without freezing the page.", "Expect the first run to take a minute while the tidyverse downloads."]},
- sim:{p:`- An interactive simulation of how test accuracy changes the estimated share of people infected. The sliders should change R (or Python) code that runs live and is shown in an editable box.`, c:["Use the paper's values: you should get 29.2% and about 126,000 people.", "Push the sliders to the extremes: impossible results should be flagged."]},
+ findings:{p:STARTER+`\n\n- A paper summary with the title and authors, 3–4 headline numbers or findings (nicely formatted) and a short summary.`, c:["Trace every number to the paper.", "Look for overclaiming, e.g. “had antibodies”, not “were immune”."]},
+ abstract:{p:`- An elegant, detailed SVG visual abstract with a download button.`, c:["Check each label and number against the paper.", "To edit it further, download it, convert it to PowerPoint shapes, make your changes, then upload it again, as we showed in session 1."]},
+ chart:{p:`- Interactive chart(s) of [TABLE OR FIGURE], where readers can [SWITCH BETWEEN GROUPS / CHANGE A SETTING].`, c:["Check at least one value in each chart against the source table or figure."]},
+ liver:{p:`- An editable box that runs R code on the study data (also attached) in the browser using webR (or Python with Pyodide), with the tidyverse loaded and a few starter examples, including a ggplot2 plot.`, c:["Run the main examples and check the results make sense (here: 302 of 971 positive).", "If you can, compare with R on your computer.", "Type an error on purpose: it should show without freezing the page."]},
+ sim:{p:`- An interactive simulation of how [RESULT] changes when [INPUT OR ASSUMPTION] changes. The sliders should change R (or Python) code that runs live and is shown in an editable box.`, c:["Set the sliders to the paper's values: you should get the paper's result (here: 29.2% and about 126,000 people)."]},
  quiz:{p:`- A sequence of 3 short quizzes with mixed question types (multiple choice, fill in the blank, matching), with a progress tracker on the side, saving progress to the browser.`, c:["Check every answer key against the paper.", "Reload halfway through: progress should be kept."]},
- cards:{p:`- Flip flashcards of the key terms, with "I know this" and "Still learning" buttons, progress saved to the browser and a CSV download.`, c:["Check each definition matches how the paper uses the term.", "Open the CSV: accents intact, one card per row."]},
+ cards:{p:`- At least 10 flashcards of the key terms, shown one at a time on a large card that flips to show the definition, with "I know this" and "Still learning" buttons, arrows to move between cards, a progress indicator, progress saved to the browser and a CSV download.`, c:["Check each definition matches how the paper uses the term."]},
  video:{n:"In a new chat with an agent that can run code (e.g. Claude or ChatGPT), with the paper attached:", p:`Create a 2-minute overview video of the main findings of the attached paper, for a lay audience. Make about 10 simple slides, write a short narration for each, and voice it with ElevenLabs.
 ElevenLabs API key: YOUR_ELEVENLABS_KEY
 Combine the slides and narration into one MP4 with captions, and give me the MP4 and the script to download.`,
    n2:"Upload the MP4 to YouTube (unlisted) or Google Drive, then in the explorer chat:", p2:`Add this video to the page: [LINK]`,
-   c:["Check the script against the paper before the voice is generated.", "Watch all of it before sharing.", "Delete or rotate the key afterwards."]},
+   c:["Watch it all the way through and make sure everything is accurate."]},
  audio:{n:"In a new chat with an agent that can run code, with the paper attached:", p:`Create a 2-minute podcast-style conversation between two hosts about the main findings of the attached paper, for a lay audience. Voice it with ElevenLabs text-to-dialogue, using two voices, with short intro and outro music.
 ElevenLabs API key: YOUR_ELEVENLABS_KEY
 Also make a simple video version with captions. Give me the MP3, the MP4 and the transcript to download.`,
    n2:"Upload the files to YouTube or Google Drive, then in the explorer chat:", p2:`Add this podcast to the page, with an audio player, the captioned video and the transcript: [LINKS]`,
-   c:["Check the script against the paper before the voices are generated.", "Caption timings should match the speech.", "Listen to all of it: pronunciation (Yaoundé, Cité Verte) and whether the voices stick to the script."]},
+   c:["Listen all the way through and make sure everything is accurate."]},
  slides:{p:`- A slide deck (about 10 slides) walking through the paper, built from scratch, with a PDF download.`, c:["Check every number against the paper.", "Try Download PDF in your browser."]},
- data:{p:`- A data tab with the study data as a searchable, sortable table and a download button.`, c:["Check the row count matches the paper (971); filtering to positives should give 302.", "Leave out anything that could identify people, such as household locations."]},
- source:{p:`- A "cite this paper" box (APA and BibTeX) and a QR code linking to the paper.`, c:["Compare the citation with PubMed.", "Scan the QR codes with a phone."]}
+ data:{p:`- A data tab with the study data as a searchable, sortable table and a download button.`, c:["Check the row count matches the paper (here: 971 people, 302 positive).", "Leave out anything that could identify people, such as household locations."]},
+ source:{p:`- A "cite this paper" box (APA and BibTeX) and a QR code linking to the paper: [PAPER URL].`, c:["Compare the citation with PubMed.", "Scan the QR codes with a phone."]}
 };
 
-/* ---------------- element shell: title + ⋯ + info ---------------- */
+/* ---------------- feature shell: title + ⋯ + info ---------------- */
 function infoHTML(id){
   const h = HOW[id];
-  return (h.n ? `<p>${esc(h.n)}</p>` : "") + `<b>Prompt</b><pre>${esc(h.p)}</pre>`
-    + (h.p2 ? `<p>${esc(h.n2)}</p><pre>${esc(h.p2)}</pre>` : "") + `<b>Checks to run</b><ul>${h.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  const box = txt => `<div class="pbox"><button class="copy" type="button">Copy</button><pre>${esc(txt)}</pre></div>`;
+  return (h.n ? `<p>${esc(h.n)}</p>` : "") + `<b>Prompt</b>${box(h.p)}`
+    + (h.p2 ? `<p>${esc(h.n2)}</p>${box(h.p2)}` : "") + `<b>Checks we ran</b> <span class="cnote">(you may want to run similar checks on yours)</span><ul>${h.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
 }
-// elements are numbered in page order; video and audio are flagged as advanced
+// features are numbered in page order; video and audio are flagged as advanced
 const ELNUM = {}, ADV = new Set(["video", "audio"]);
 const advTag = id => ADV.has(id) ? `<span class="adv" data-t="advanced"></span>` : "";
 function frame(box){
@@ -90,10 +91,19 @@ function frame(box){
   box.innerHTML = `<h2><span class="num">${ELNUM[id]}</span><span data-t="${id}"></span>${advTag(id)}</h2><button class="dots" aria-expanded="false">··· How to prompt this</button><div class="info" hidden>${infoHTML(id)}</div><div class="body"></div>`;
   const b = box.querySelector(".dots"), info = box.querySelector(".info");
   b.onclick = () => { info.hidden = !info.hidden; b.setAttribute("aria-expanded", !info.hidden); };
+  info.querySelectorAll(".copy").forEach(c => c.onclick = () => copyText(c.nextElementSibling.textContent, c));
   return box.querySelector(".body");
 }
 
 /* ---------------- helpers ---------------- */
+async function copyText(txt, btn){
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; }
+  catch(e){ const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); try { ok = document.execCommand("copy"); } catch(_){} ta.remove(); }
+  btn.textContent = ok ? "Copied" : "Select and copy"; btn.classList.toggle("done", ok);
+  setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("done"); }, 1600);
+}
 function download(name, blob){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 800); }
 function store(k, v){ try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch(e){ return null; } }
 const libMissing = (el, name) => { el.innerHTML = `<p class="muted small">The ${name} library didn't load. Open this file in a normal browser (not a chat preview) and check your connection.</p>`; };

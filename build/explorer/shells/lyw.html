@@ -1,4 +1,4 @@
-<!-- Layout modelled on Google's Learn Your Way: icon tabs for formats, each with a dropdown of its numbered elements; Explore has a section list. -->
+<!-- Layout modelled on Google's Learn Your Way: icon tabs for formats, each with a dropdown of its numbered features; Explore has a section list. -->
 <style>
 body{background:#f8f5f1}
 .hd{display:flex;align-items:center;gap:14px;max-width:1120px;margin:0 auto;padding:18px 24px}
@@ -64,7 +64,7 @@ function shell(){
     document.querySelectorAll("#fbar .ftab").forEach(a => a.setAttribute("aria-current", a.dataset.k === k ? "page" : "false")); };
   let jump = null;
   window.addEventListener("hashchange", () => { if (tabs.includes(location.hash.slice(1))) { show(); if (jump){ $("el-" + jump).scrollIntoView(); jump = null; } else window.scrollTo(0,0); } }); show();
-  // dropdown entries: switch tab if needed, then go to the element
+  // dropdown entries: switch tab if needed, then go to the feature
   $("fbar").querySelectorAll("[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); a.blur();
     const k = a.dataset.tabK, id = a.dataset.go;
     if (location.hash.slice(1) === k || (!tabs.includes(location.hash.slice(1)) && k === "explore")) $("el-" + id).scrollIntoView({behavior:"smooth"});

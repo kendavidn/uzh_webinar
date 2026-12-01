@@ -96,7 +96,7 @@ function source(s, text) {
 }
 
 const PAGE = `${SITE}/paper_explorer.html`;
-const EXER = `${SITE}/teach_your_way_exercise.html`;
+const EXER = `${SITE}/paper_explorer_exercise.html`;
 function codeBox(s, text, x, y, w, h, size) {
   s.addText(text, { x, y, w, h, fontFace: "Courier New", fontSize: size || 10, color: H.tealDk, valign: "middle", margin: 8, isTextBox: true,
     shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.06, fill: { color: H.tealXlt }, line: { color: H.tealLt } });
@@ -176,10 +176,10 @@ divider("PART 01 · TEACH YOUR WAY", "Supercharged teaching", "From one figure l
 }
 {
   const s = content("Inspiration 2: NotebookLM, a different take", "Teach your way",
-    "NotebookLM's Studio panel turns your uploaded sources into ready-made formats: audio and video overviews, mind maps, reports, flashcards, quizzes, infographics, slide decks. Great, fast, and grounded in your sources. The trade-off: you get the formats Google offers, inside Google's app. Today's approach: you choose the elements, you can add live code and simulations, and you own and host the file.");
+    "NotebookLM's Studio panel turns your uploaded sources into ready-made formats: audio and video overviews, mind maps, reports, flashcards, quizzes, infographics, slide decks. Great, fast, and grounded in your sources. The trade-off: you get the formats Google offers, inside Google's app. Today's approach: you choose the features, you can add live code and simulations, and you own and host the file.");
   const cols = [
     ["NotebookLM", H.teal, H.tealXlt, ["Upload your sources; it generates ready-made formats", "Audio and video overviews, mind maps, flashcards, quizzes, infographics, slide decks", "Grounded in your sources; very fast", "Fixed menu of formats, inside Google's app"]],
-    ["Your own explorer (today)", H.goldDk, H.goldLt, ["You describe the sections; the model writes the code", "Anything a browser can do: interactive charts, live R, simulations, quizzes that save progress", "Your style, your file, your web address", "You check and fix every element"]],
+    ["Your own explorer (today)", H.goldDk, H.goldLt, ["You describe the sections; the model writes the code", "Anything a browser can do: interactive charts, live R, simulations, quizzes that save progress", "Your style, your file, your web address", "You check and fix every feature"]],
   ];
   cols.forEach((c, i) => {
     const x = 0.45 + i * 4.65;
@@ -192,7 +192,7 @@ divider("PART 01 · TEACH YOUR WAY", "Supercharged teaching", "From one figure l
 }
 {
   const s = content("Why HTML? “The unreasonable effectiveness of HTML”", "Teach your way",
-    "Thariq Shihipar, an engineer on Anthropic's Claude Code team, argues for asking AI for HTML rather than Markdown or documents: it is more expressive, and people actually read it. Critics point out the costs: harder to review than plain text, and a page can carry code. Both points matter for us: HTML is why one file can hold all of today's elements, and the code inside is why we check.");
+    "Thariq Shihipar, an engineer on Anthropic's Claude Code team, argues for asking AI for HTML rather than Markdown or documents: it is more expressive, and people actually read it. Critics point out the costs: harder to review than plain text, and a page can carry code. Both points matter for us: HTML is why one file can hold all of today's features, and the code inside is why we check.");
   const pts = [["The models know it best", "HTML is the language of the web, so models have seen more of it than any other format"],
                ["One file holds everything", "Text, diagrams, charts, simulations, live code, audio and video"],
                ["Anyone can open it", "Every computer and phone already has a browser; nothing to install"]];
@@ -204,7 +204,7 @@ divider("PART 01 · TEACH YOUR WAY", "Supercharged teaching", "From one figure l
   });
   card(s, 5.85, 1.1, 3.7, 3.1, { fill: H.goldLt, line: H.gold });
   label(s, "The other side", 6.05, 1.25, 3);
-  bullets(s, ["Harder to review than plain text", "A page can contain code, so only open pages you made or trust", "More to check: every element can be wrong in its own way"], 6.05, 1.55, 3.35, 2.5, { size: 12, gap: 8 });
+  bullets(s, ["Harder to review than plain text", "A page can contain code, so only open pages you made or trust", "More to check: every feature can be wrong in its own way"], 6.05, 1.55, 3.35, 2.5, { size: 12, gap: 8 });
   source(s, "T. Shihipar, “Using Claude Code: The unreasonable effectiveness of HTML”, claude.dev blog (2026). Title echoes Wigner (1960), “The unreasonable effectiveness of mathematics”.");
 }
 {
@@ -320,11 +320,11 @@ divider("PART 03 · DEMO", "One paper, explored 12 ways", "Nwosu et al. 2021: CO
   "The sample explorer is built on the paper whose figure participants reproduced last week.");
 {
   const s = content("Build a main prompt from small pieces", "Demo",
-    "Students copy the starter, fill in the finding they want to focus on, then paste three or four section lines under it. The lines are deliberately non-technical. Then download the file, open it in a browser, check each element and go back and forth. The Markdown and Word files make text edits easy: edit them and hand them back.");
-  codeBox(s, "I want to create a paper explorer for a lay audience of the attached paper, with a focus on [FINDING].\nMake it a single web page, as one index.html file I can download. Don't try to deploy it.\nAlso give me all the text used on the page as a Markdown file and a Word document…\nStyle should be light mode and minimalist… Here are the sections:", 0.45, 1.05, 5.75, 1.35, 9);
+    "Students copy the starter, fill in the finding they want to focus on, then paste three or four section lines under it. The lines are deliberately non-technical. Then download the file, open it in a browser, check each feature and go back and forth. The Markdown and Word files make text edits easy: edit them and hand them back.");
+  codeBox(s, "I want to create a paper explorer for a lay audience of the attached paper, with a focus on [FINDING].\nMake it a single web page, as one index.html file I can download. Don't try to deploy it.\nAlso give me all the text used on the page as a Markdown file and a Word document…\nStyle should be elegant, light mode and minimalist… Here are the sections:", 0.45, 1.05, 5.75, 1.35, 9);
   para(s, "+ paste 3–4 section lines, e.g.", 0.45, 2.5, 5.6, 0.3, { size: 11, bold: true, color: H.goldDk });
   codeBox(s, "- A paper summary with the title and authors, 3–4 headline numbers and a short summary.\n- Interactive chart(s) of [FIGURE OR TABLE], where readers can [SWITCH OR ADJUST …].\n- A sequence of 3 short quizzes with mixed question types, with a progress tracker.", 0.45, 2.82, 5.75, 1.0, 9);
-  const steps = [["Send", "with the paper (and data) attached"], ["Download", "index.html, open it in your browser"], ["Check", "each element with its checks"], ["Go back and forth", "fix one thing at a time; edit the text files and hand them back"]];
+  const steps = [["Send", "with the paper (and data) attached"], ["Download", "index.html, open it in your browser"], ["Check", "each feature with its checks"], ["Go back and forth", "fix one thing at a time; edit the text files and hand them back"]];
   steps.forEach((st, i) => {
     const y = 1.05 + i * 0.72;
     circleNum(s, i + 1, 6.45, y + 0.08, 0.42, i === 2 ? H.goldDk : H.teal);
@@ -338,8 +338,8 @@ divider("PART 03 · DEMO", "One paper, explored 12 ways", "Nwosu et al. 2021: CO
   const s = content("Live demo: the sample explorer", "Demo",
     "Open the sample explorer. Walk the five tabs: the summary and visual abstract, the chart toggles, a live R example, the simulation sliders, a quiz, the flashcards, the video, the slides and the data. Then open one 'How to prompt this' panel.");
   shot(s, "px_hero.png", 0.5, 1.15, 4.6, 1293 / 924, "Top of the sample paper explorer, with five format tabs and the paper summary");
-  label(s, "12 elements in 5 tabs", 5.5, 1.1, 4);
-  bullets(s, ["Explore: summary, visual abstract, charts, live R, simulation", "Learn: 3 quizzes with a tracker, 13 flashcards", "Watch & listen: narrated video, two-voice podcast", "Slides (PDF), data table, citation and QR code", "Every element has a “How to prompt this” button"], 5.5, 1.4, 4.05, 2.5, { size: 12, gap: 6 });
+  label(s, "12 features in 5 tabs", 5.5, 1.1, 4);
+  bullets(s, ["Explore: summary, visual abstract, charts, live R, simulation", "Learn: 3 quizzes with a tracker, 13 flashcards", "Watch & listen: narrated video, two-voice podcast", "Slides (PDF), data table, citation and QR code", "Every feature has a “How to prompt this” button"], 5.5, 1.4, 4.05, 2.5, { size: 12, gap: 6 });
   card(s, 5.45, 3.95, 4.1, 0.85, { fill: H.goldLt, line: H.gold });
   para(s, PAGE, 5.6, 4.0, 3.85, 0.75, { size: 9, color: H.tealDk, valign: "middle" });
 }
@@ -383,11 +383,11 @@ divider("PART 03 · DEMO", "One paper, explored 12 ways", "Nwosu et al. 2021: CO
   para(s, "Check the script against the paper before the voices are generated, then watch and listen to all of it.", 0.45, 4.5, 9.1, 0.35, { size: 11.5, italic: true, color: H.tealDk });
 }
 {
-  const s = content("Every element needs its own check", "Demo",
-    "The core answer to 'how do I quality-control LLM outputs?': check each element separately, with a check that matches the kind of error it tends to make. Each element's 'How to prompt this' panel lists its checks.");
+  const s = content("Every feature needs its own check", "Demo",
+    "The core answer to 'how do I quality-control LLM outputs?': check each feature separately, with a check that matches the kind of error it tends to make. Each feature's 'How to prompt this' panel lists the checks we ran.");
   const hdr = (t) => ({ text: t, options: { bold: true, color: H.white, fill: { color: H.teal }, fontSize: 11 } });
   const rows = [
-    [hdr("Element"), hdr("Typical AI error"), hdr("Quick check")],
+    [hdr("Feature"), hdr("Typical AI error"), hdr("Quick check")],
     ["Paper summary", "Wrong numbers; overclaiming", "Trace every number; “had antibodies”, not “were immune”"],
     ["Visual abstract", "Labels and numbers drift from the paper", "Check each label against the paper"],
     ["Charts", "Values misread from a table image", "Paste the values in yourself; spot-check the bars"],
@@ -401,11 +401,11 @@ divider("PART 03 · DEMO", "One paper, explored 12 ways", "Nwosu et al. 2021: CO
 }
 {
   const s = content("What our checks caught while building the sample", "Demo",
-    "Real issues from building the sample explorer. The last one is the most instructive: the AI wrote check notes that included checks nobody had run. That is rubber-stamping, by the machine. Every element now lists 'Checks to run', written as instructions.");
+    "Real issues from building the sample explorer. The last one is the most instructive: the AI wrote check notes that included checks nobody had run. That is rubber-stamping, by the machine. Every feature now lists only the checks we actually ran, and invites readers to run similar ones on their own paper.");
   const items = [["The first citation had the wrong co-authors", "→ replaced with the PubMed record"],
                  ["“R is ready” showed too early", "before the tidyverse had loaded → load it when the page opens"],
                  ["The code font turned <- into an arrow", "→ font ligatures off, so code reads as typed"],
-                 ["Draft notes claimed checks never run", "→ now “Checks to run”, written as instructions"]];
+                 ["Draft notes claimed checks never run", "→ “Checks we ran” lists only checks actually run"]];
   items.forEach((it, i) => {
     const y = 1.1 + i * 0.93;
     card(s, 0.45, y, 4.6, 0.8);
@@ -413,19 +413,19 @@ divider("PART 03 · DEMO", "One paper, explored 12 ways", "Nwosu et al. 2021: CO
     para(s, it[0], 1.18, y + 0.08, 3.8, 0.3, { size: 11.5, bold: true, color: H.tealDk });
     para(s, it[1], 1.18, y + 0.42, 3.8, 0.32, { size: 10, color: H.grey });
   });
-  shot(s, "px_how.png", 5.35, 1.15, 4.15, 1007 / 350, "A 'How to prompt this' panel showing the prompt and the checks to run");
-  para(s, "Each element: the prompt that built it, and the checks to run.", 5.3, 2.75, 4.25, 0.6, { size: 11.5, italic: true, color: H.tealDk });
+  shot(s, "px_how.png", 5.35, 1.15, 4.15, 1455 / 715, "A 'How to prompt this' panel showing the prompt and the checks we ran");
+  para(s, "Each feature: a prompt template, and the checks we ran.", 5.3, 3.45, 4.25, 0.6, { size: 11.5, italic: true, color: H.tealDk });
 }
 
 /* =============== BREAKOUT =============== */
-divider("PART 04 · BREAKOUT", "Your turn: explore a paper", "One paper, 3–4 elements, every one checked", "Breakout",
+divider("PART 04 · BREAKOUT", "Your turn: explore a paper", "One paper, 3–4 features, every one checked", "Breakout",
   "Post the exercise link in the chat before opening the rooms.");
 {
   const s = pres.addSlide({ sectionTitle: "Breakout" });
   s.background = { color: H.white };
   s.addText("✨ Breakout Rooms! ✨", { x: 0.45, y: 0.35, w: 9.1, h: 0.7, fontSize: 30, bold: true, color: H.ink, align: "center", fontFace: "Arial", margin: 0, isTextBox: true });
   s.addImage({ path: A("breakout_illus.png"), x: 0.6, y: 1.25, w: 3.2, h: 3.2, altText: "Illustration of people working together online" });
-  const blocks = [["25 min · on your own", ["Pick a paper you know well (open access), plus its data if public", "Starter prompt + your key finding + 3–4 section lines", "Download index.html and open it in your browser", "Check each element; go back and forth to fix"]],
+  const blocks = [["25 min · on your own", ["Pick a paper you know well (open access), plus its data if public", "Starter prompt + your key finding + 3–4 section lines", "Download index.html and open it in your browser", "Check each feature; go back and forth to fix"]],
                   ["10 min · as a group", ["Share your screen and show your explorer", "What did your checks catch?", "Would you send it to the people in your study as it is?"]]];
   blocks.forEach((b, i) => {
     const y = i === 0 ? 1.2 : 3.0;
@@ -441,7 +441,7 @@ divider("PART 04 · BREAKOUT", "Your turn: explore a paper", "One paper, 3–4 e
   s.background = { color: H.white };
   s.addText("✨ Questions & Presentations ✨", { x: 0.45, y: 0.45, w: 9.1, h: 0.7, fontSize: 28, bold: true, color: H.ink, align: "center", fontFace: "Arial", margin: 0, isTextBox: true });
   s.addImage({ path: A("qa_illus.png"), x: 2.75, y: 1.35, w: 4.5, h: 4.5 * 754 / 1020, altText: "Illustration of a presentation with charts" });
-  s.addNotes("Ask 2–3 people to share their screen. Prompt: which element explained the paper best, and what did your checks catch?");
+  s.addNotes("Ask 2–3 people to share their screen. Prompt: which feature explained the paper best, and what did your checks catch?");
 }
 
 /* =============== ISSUES =============== */
@@ -449,17 +449,17 @@ divider("PART 05 · ISSUES & MITIGATIONS", "What goes wrong, and what helps", "F
 issueSlide(1, "Hallucinations and mistakes",
   ["Confident wrong numbers, answer keys and definitions", "Invented references, links and co-authors", "Overclaiming: “had antibodies” becomes “were immune”"],
   "The model's first citation for the paper listed the wrong co-authors. Its check notes also claimed tests nobody had run.",
-  ["Explain what you already know, so you can spot errors", "Learning something new? Tell the model to use only the paper, and check claims against it", "Ask it to list what it was unsure about", "Check element by element, not the page as a whole"],
+  ["Explain what you already know, so you can spot errors", "Learning something new? Tell the model to use only the paper, and check claims against it", "Ask it to list what it was unsure about", "Check feature by feature, not the page as a whole"],
   "The biggest one. The mitigation that matters most: explain papers you already know well.");
 issueSlide(2, "Slop fatigue",
-  ["Pages that look AI-made: gradients, emoji, generic “unlock the power of…” text", "Readers recognise the look and stop paying attention", "More elements is not more learning"],
+  ["Pages that look AI-made: gradients, emoji, generic “unlock the power of…” text", "Readers recognise the look and stop paying attention", "More features is not more learning"],
   "Our first explorer had too many titles, labels and flourishes. We cut it back to plain headings and short text.",
-  ["Ask for a light, minimal style that matches your existing materials", "Keep 3–4 elements that actually explain; cut the rest", "Edit the Markdown or Word text in your own voice, and hand it back", "Add something only you have: your data, your photos, your examples"],
+  ["Ask for a light, minimal style that matches your existing materials", "Keep 3–4 features that actually explain; cut the rest", "Edit the Markdown or Word text in your own voice, and hand it back", "Add something only you have: your data, your photos, your examples"],
   "Slop fatigue: people are tired of content that looks machine-made. Your voice and your choices are what make it worth reading.");
 issueSlide(3, "Rubber-stamping (“meat proxying”)",
   ["The human becomes a pass-through: prompt in, page out, published unread", "Generating takes minutes; checking takes much longer", "Your name ends up on claims you never checked"],
-  "Our 12-element explorer took far longer to check than to generate. Even the AI's own notes rubber-stamped checks that hadn't happened.",
-  ["Pick 3–4 elements, so you have time to check them", "Budget more time for checking than for generating", "Keep a log: checks you ran, and what's still to check", "Only share what you would sign"],
+  "Our 12-feature explorer took far longer to check than to generate. Even the AI's own notes rubber-stamped checks that hadn't happened.",
+  ["Pick 3–4 features, so you have time to check them", "Budget more time for checking than for generating", "Keep a log: checks you ran, and what's still to check", "Only share what you would sign"],
   "Meat proxying: being the human relay for a machine's output. The cure is time and a log.");
 issueSlide(4, "Library issues",
   ["Pages load code from CDNs: libraries can change, go offline, or (rarely) be compromised", "Version clashes break features without warning", "Chat previews often block libraries"],
@@ -475,8 +475,8 @@ issueSlide(5, "Privacy limitations",
   const s = content("Issues and mitigations at a glance", "Issues", "One-slide summary to leave up during questions.");
   const hdr = (t) => ({ text: t, options: { bold: true, color: H.white, fill: { color: H.teal }, fontSize: 11.5 } });
   const rows = [[hdr("Issue"), hdr("Main mitigation")],
-    ["Hallucinations and mistakes", "Explain what you know; the paper as the only source; check element by element"],
-    ["Slop fatigue", "Plain style, fewer elements, your own voice and material"],
+    ["Hallucinations and mistakes", "Explain what you know; the paper as the only source; check feature by feature"],
+    ["Slop fatigue", "Plain style, fewer features, your own voice and material"],
     ["Rubber-stamping", "Time for checking; a log of checks ran and still to do"],
     ["Library issues", "Well-known libraries, exact versions, test the downloaded file"],
     ["Privacy limitations", "Public material only; no keys in pages; rotate keys; aggregate data"]];
@@ -506,10 +506,10 @@ issueSlide(5, "Privacy limitations",
 }
 {
   const s = content("Three things to take away", "Wrap-up",
-    "Close the loop on quality control: element-by-element checks, a log, and explaining what you know.");
+    "Close the loop on quality control: feature-by-feature checks, a log, and explaining what you know.");
   const tk = [["One page can explore a paper many ways", "Summary, visual abstract, charts, live code, simulations, quizzes, slides, audio and video"],
               ["Build from small prompt pieces", "A starter, your key finding and 3–4 section lines; audio and video in a separate agent chat"],
-              ["You are the expert and the auditor", "Explain what you know, check every element, and share only what you'd sign"]];
+              ["You are the expert and the auditor", "Explain what you know, check every feature, and share only what you'd sign"]];
   tk.forEach((t, i) => {
     const y = 1.2 + i * 1.2;
     circleNum(s, i + 1, 0.55, y + 0.12, 0.62, i === 2 ? H.coral : H.teal);

@@ -35,7 +35,12 @@ code,pre,textarea.code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace
 .info{border:1px solid #f0c9b8;background:#fffaf7;border-radius:8px;padding:12px 16px;margin:0 0 14px;font-size:.88rem}
 .info p{margin:0 0 8px}
 .info b{color:var(--head)}
-.info pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:4px 0 10px;font-size:.8rem}
+.cnote{color:var(--muted);font-size:.85em}
+.pbox{position:relative}
+.info pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 70px 8px 10px;margin:4px 0 10px;font-size:.8rem}
+.copy{position:absolute;top:6px;right:6px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 9px;font-size:.75rem;color:var(--muted);cursor:pointer}
+.copy:hover{border-color:#d9644a;color:#b4533a}
+.copy.done{border-color:var(--good);color:var(--good)}
 .info ul{margin:4px 0 0;padding-left:1.1rem}
 
 /* key findings */
