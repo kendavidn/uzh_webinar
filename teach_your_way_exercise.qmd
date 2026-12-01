@@ -1,0 +1,124 @@
+---
+title: "Teach Your Way: Turn a Method into an Interactive Web Page"
+subtitle: "UZH webinar, session 2 · Small-group exercise"
+format:
+  html:
+    theme: [cosmo, style.scss]
+    css: session2.css
+    embed-resources: true
+    code-copy: true
+---
+
+In session 1 you guided an AI model to reproduce a single figure. Today you will use it to build a one-page interactive explainer for **one method you already know well**, the kind of page you could give to students, colleagues or collaborators.
+
+Overall learning objectives:
+
+- Practice building a teaching web page with AI by assembling a prompt from small pieces
+- Practice reviewing AI-built teaching material before anyone else sees it
+
+## Before the session
+
+1. **Pick one method you know well.** Examples: a regression model from your own paper, a sampling design, a diagnostic-test calculation, a lab technique. Keep it narrow. "Mixed-effects models" is too big; "why our model has a random intercept per household" is about right.
+2. **Gather sources you trust**, for example an open-access paper that uses the method, your own lecture slides or notes, or a teaching handout.
+3. **Optional:** a public data file the method can run on.
+
+If you don't have one, use the Yaoundé COVID-19 serosurvey from session 1 ([Nwosu *et al.*, *Nature Communications*, 2021](https://www.nature.com/articles/s41467-021-25946-0){target="_blank"}). You could explain the method behind Figure 2 (the figure you reproduced last time), the age–sex weighting, or the correction for test accuracy.
+
+::: callout-warning
+## Only share what is safe to share
+
+Use published papers and your own teaching material. Do not upload unpublished manuscripts, grant drafts or any participant-level data that isn't already public.
+:::
+
+::: callout-tip
+## Teaching yourself?
+
+You can also use this to learn a method that's new to you, but then you can't easily spot the model's mistakes. Give it sources you trust, tell it to stick to them, and check every claim you rely on against those sources.
+:::
+
+## Which AI tool?
+
+- **ChatGPT** (we have set up Plus accounts) or **Claude** both work for the page itself. We recommend everyone in a group uses the same tool.
+- **Images:** Claude can't generate images. If you use Claude and want a generated image, make it in ChatGPT or Gemini.
+- **AI tutor element:** we will share an API key in the meeting chat. Paste it only into your finished page in your own browser. Never paste it into the chat with the model or into the page's code, and don't share it. We will switch it off after the session.
+
+## Individual work (25 min)
+
+### 1. Look at the sample page (3 min)
+
+Open the [sample page](method_explainer.html){target="_blank"}. It explains one method from the Yaoundé paper with 17 numbered artifacts. Switch on **Show prompts & checks** at the top to see the short prompt behind each artifact and how it was checked.
+
+### 2. Pick 3 or 4 elements
+
+From the [element menu](element_menu.html){target="_blank"}, choose **three or four** elements that suit your method, including at least one interactive one (chart, calculator, simulation, live code, AI tutor or quiz).
+
+Fewer is better: you need time to check each element, not just to generate it.
+
+### 3. Build your main prompt
+
+Copy the **starter** from the element menu, fill in the brackets, then paste the line for each element you picked underneath it. Your main prompt will look something like this:
+
+```markdown
+I want to teach why our survey model needs a random intercept per household
+to master's students in epidemiology. I've attached the paper and my lecture
+slides; use them as your main source.
+Make me a single web page, as one index.html file I can download.
+Don't try to deploy or host it.
+Start with a short plain-language explanation of the method, with hover
+definitions for technical terms.
+Then add the sections below, each clearly numbered.
+- A simulation with sliders that shows what happens to confidence intervals
+  when the clustering gets stronger.
+- A quiz with a mix of question types (multiple choice, matching, fill in the
+  blank), one question at a time, saving progress in the browser.
+- Flashcards of the key terms, with a button to download them as a CSV.
+At the end, list anything you were unsure about or that didn't come from my sources.
+```
+
+Edit the lines freely. They are meant to be the kind of thing you'd write yourself; the model works out the technical details.
+
+### 4. Send it, then download and open the file
+
+Attach your sources and send the prompt. When the model gives you the page:
+
+- **Download the `index.html` file and open it in your browser** (Chrome, Edge or Firefox). Many parts, such as live R boxes, maps, the AI tutor and download buttons, don't work inside the ChatGPT or Claude preview.
+- If the model tries to publish or deploy the page, ask it again for the downloadable file.
+
+### 5. Check each element, then go back and forth
+
+Work through the checklist for each element in the [element menu](element_menu.html){target="_blank"}. Then tell the model exactly what to fix, one thing at a time, for example:
+
+```markdown
+In section 3, the answer to question 2 is wrong: the paper says the reference
+group is households of 3–5 people. Fix only that and give me the full updated file.
+```
+
+Expect a few rounds. That back-and-forth is where the page gets good.
+
+::: callout-tip
+## Why build the prompt from pieces?
+
+One giant, detailed prompt is hard to write and hard to check. Short pieces let you pick only what suits your method, and the numbered sections give you a natural order for checking. You also don't need to know how any of it works under the hood: describe what you want readers to be able to do, and let the model handle the code.
+:::
+
+### 6. Optional: media made elsewhere
+
+If you have time, make an image, an audio summary or a video with the **separate prompts** in Part B of the element menu, check it, then ask the model to add it to your page.
+
+## Group discussion (last 10 min of the breakout room)
+
+Each person shares their screen and shows their page. Discuss some or all of the following:
+
+- Which element taught the method best, and which added the least?
+- What did your checks catch? Wrong numbers, wrong quiz answers, a simulation that misbehaves, invented references?
+- Would you give this page to your students as it is? What would you change first?
+
+## Back in the main room
+
+Post one sentence in the meeting chat: the most useful element for your method, and the most important thing your checks caught.
+
+## Bonus challenges
+
+- **Publish it:** drag the folder containing your `index.html` onto [Netlify Drop](https://app.netlify.com/drop){target="_blank"} to get a link, or put it on GitHub Pages for a permanent address.
+- **Second language:** add the language switcher and ask a colleague who speaks that language to review it.
+- **Audio or video:** make a NotebookLM Audio or Video Overview of your sources and embed it.

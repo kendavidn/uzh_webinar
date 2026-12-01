@@ -1,0 +1,317 @@
+---
+title: "Element Menu"
+subtitle: "Short prompt pieces for a teach-your-way page, and how to check each one"
+format:
+  html:
+    theme: [cosmo, style.scss]
+    css: session2.css
+    embed-resources: true
+    code-copy: true
+    toc: true
+    toc-title: "Elements"
+    toc-location: left
+---
+
+**How to use this menu:** start with the starter, then paste the line for each element you picked (three or four) underneath it. That is your main prompt. You can see every element working on the [sample page](method_explainer.html){target="_blank"}.
+
+The prompts are deliberately short and non-technical. Change the words in brackets, and add anything you care about. The model works out the details.
+
+## The starter (always first)
+
+```markdown
+I want to teach [METHOD] to [AUDIENCE]. I've attached [MY SOURCES]; use them as your main source.
+Make me a single web page, as one index.html file I can download. Don't try to deploy or host it.
+Start with a short plain-language explanation of the method, with hover definitions for technical terms.
+Then add the sections below, each clearly numbered.
+At the end, list anything you were unsure about or that didn't come from my sources.
+```
+
+**Check it**
+
+- Read the explanation as your audience would. Is it right, and is it the way *you* would explain it?
+- Trace every number back to your sources.
+- Read the model's "unsure" list at the end first. It tells you where to look hardest.
+
+# Part A · Lines for the main prompt
+
+The model writes these directly as code inside the page. Paste each line under the starter.
+
+## Language switcher
+
+**Good for:** study communities, international students, multilingual teams.
+
+```markdown
+- A language switcher at the top, with flags, for English, [LANGUAGE] and [LANGUAGE].
+```
+
+**Check it**
+
+- Switch languages and look for text that didn't change, or that overflows boxes and diagrams.
+- Have a native speaker read it before real use. Technical terms are where machine translation slips.
+- Say on the page that the translations are AI-made and whether anyone reviewed them.
+
+## Animated diagram
+
+**Good for:** the one idea you always draw on the whiteboard.
+
+```markdown
+- A simple animated diagram (SVG) that shows [THE KEY IDEA], with buttons to download it as SVG and PNG.
+```
+
+**Check it**
+
+- Does the picture show the idea correctly, or just look nice? Check every label and number.
+- Download both files and open them.
+- Mark anything illustrative as illustrative (for example, made-up example data).
+
+## Interactive chart
+
+**Good for:** results, comparisons, before and after.
+
+```markdown
+- An interactive chart of [RESULTS / TABLE X], where readers can switch between [OPTIONS] and see exact values on hover.
+```
+
+**Check it**
+
+- Spot-check at least five plotted values against the source, including the most extreme ones.
+- Paste numbers or tables in yourself rather than letting the model read them off a figure image.
+- Axes, units and scales (log scale for odds ratios, zero for bar charts).
+
+## Data table
+
+**Good for:** letting readers see the actual data behind the method.
+
+```markdown
+- A searchable, sortable table of the attached data file, with a download button.
+```
+
+**Check it**
+
+- The row count matches your file; filter once and check the count against a number you know.
+- No columns that shouldn't be public (names, exact locations, IDs that identify people).
+
+## Map
+
+**Good for:** anything with places: study sites, regions, sampling areas.
+
+```markdown
+- A map of [PLACES] coloured by [VALUE]. [Attach the boundaries as GeoJSON or the coordinates as a CSV.]
+```
+
+**Check it**
+
+- Supply the boundaries or coordinates yourself. Models invent coordinates.
+- Check a few areas' values against your source, and that the legend runs the right way.
+- Show areas or totals, not individual homes.
+
+## Calculator
+
+**Good for:** models with coefficients, formulas, sample-size or dose calculations.
+
+```markdown
+- A calculator where readers enter [INPUTS] and get [OUTPUT] from [MODEL / FORMULA]. [Paste the coefficients or formula.]
+```
+
+**Check it**
+
+- Enter a case where you know the answer (for a regression: everyone in the reference group gives the intercept's probability).
+- Check one or two other cases by hand or in your usual software.
+- For a regression you need the **intercept**, which many papers don't report.
+- Add a caveat if readers might mistake it for a personal risk score.
+
+## What-if simulation
+
+**Good for:** making an abstract assumption tangible (sample size, clustering, bias, test accuracy, epidemic spread).
+
+```markdown
+- A simulation with sliders that shows what happens to [OUTPUT] when [ASSUMPTION] changes.
+```
+
+**Check it**
+
+- Settings where you know the answer must give it (for example, 95% coverage when there's no bias).
+- Push every slider to its extremes: nothing should break or show impossible values.
+- A default or preset should match your source.
+
+## Live R or Python code
+
+**Good for:** showing the actual analysis and letting readers change it.
+
+```markdown
+- A box where readers can edit and run [R / Python] code in the browser on the attached data, with two or three starter examples: [WHAT EACH EXAMPLE SHOULD SHOW].
+```
+
+**Check it**
+
+- Run every example and compare the output with your usual software.
+- Type a deliberate mistake: the error should appear without freezing the page.
+- The first run downloads R or Python (about 20 seconds); packages like lme4 or ggplot2 can add a minute. Say so on the page.
+- This only works in a downloaded or hosted file, not in the chat preview.
+
+## AI tutor (bring your own key)
+
+**Good for:** letting readers ask their own questions, grounded in your sources and data.
+
+```markdown
+- An AI tutor chat. Readers paste an OpenAI, Anthropic or OpenRouter API key, pick a model, and ask questions. It should search my source text and run SQL on the data, and show every search and query it makes.
+```
+
+**Check it**
+
+- Ask three questions you know the answers to. Check that the passages it quotes really exist.
+- Ask something your sources don't cover: it should say so, not guess.
+- Re-run any SQL or code it shows before trusting the number.
+- The key must never be written into the page's code. Paste it only into the finished page in your browser.
+
+## Quiz
+
+**Good for:** checking understanding, revision, journal clubs.
+
+```markdown
+- A quiz with a mix of question types (multiple choice, matching, fill in the blank), one question at a time, saving progress in the browser.
+```
+
+**Check it**
+
+- Verify **every** answer key. Wrong keys are the most common quiz error.
+- No question should have two defensible answers; fill-in-the-blank should accept reasonable spellings.
+- Reload the page halfway through: your progress should still be there.
+- Answers are visible in the page source: fine for learning, useless for grading.
+
+## Flashcards
+
+**Good for:** terminology-heavy methods.
+
+```markdown
+- Flashcards of the key terms, with a button to download them as a CSV for Anki or Quizlet.
+```
+
+**Check it**
+
+- Definitions match how *your* field uses each term.
+- Open the CSV: accents intact, one card per row. Import it once.
+
+## Slides with export
+
+**Good for:** reusing the content in a lecture.
+
+```markdown
+- A short slide deck (5–6 slides) summarising the method, with buttons to export it as PDF and PowerPoint.
+```
+
+**Check it**
+
+- Open the PowerPoint file in PowerPoint and check the text is editable.
+- Save the PDF and check there is one slide per page.
+- Read every slide: summaries are where overclaiming creeps in.
+
+## QR code and citation
+
+**Good for:** posters, handouts, the last slide of a talk.
+
+```markdown
+- A QR code linking to [URL] and a "cite this" box for [PAPER / DOI].
+```
+
+**Check it**
+
+- Scan the code with your phone.
+- Compare the citation with PubMed or the journal. Models drop or invent co-authors.
+
+# Part B · Made in other tools, then added
+
+::: callout-important
+## These are separate prompts, in separate tools
+
+Chat models can't create media files inside your page. Make each one on its own, check it, then add one line to your main chat asking the model to put it in. Keep the file in the **same folder** as your `index.html`.
+:::
+
+## Image
+
+**Make it** in ChatGPT (image generation) or Gemini. **Claude can't generate images.**
+
+```markdown
+Make a clean, flat illustration for a teaching page about [METHOD]: [DESCRIBE THE SCENE]. No text in the image.
+```
+
+**Then, in your main chat:** "Add the attached image near the top, with alt text."
+
+**Check it**
+
+- Generated images invent details. Look for fake text, wrong equipment or anatomy, and anything that misrepresents your study or participants.
+- Read and correct the alt text.
+- Your own photos or figures from CC BY papers (with credit) are often better.
+
+## Audio summary
+
+**Make it** in [NotebookLM](https://notebooklm.google.com){target="_blank"}: upload your sources, choose **Audio Overview**, then **Customize**:
+
+```markdown
+Focus only on [METHOD], for [AUDIENCE]. Keep it short.
+```
+
+Or ask your chat model for a 60-second script, check it, and have a text-to-speech tool read it.
+
+**Then, in your main chat:** "Add an audio player for [FILE NAME], with the transcript underneath."
+
+**Check it**
+
+- Listen to *all* of it. AI hosts embellish and speculate.
+- Check how names and technical terms are pronounced.
+- Add a transcript for accessibility.
+
+## Video
+
+**Make it** with a NotebookLM **Video Overview**, or record your screen while you walk through your page.
+
+Video files are big: upload to YouTube as *unlisted* (or to your institution's video platform).
+
+**Then, in your main chat:** "Embed this YouTube video: [LINK]."
+
+**Check it**
+
+- Watch all of it before sharing.
+- If the model suggests an existing video instead, open the link. Invented links are common.
+
+# Going back and forth
+
+After the first version, improve the page one thing at a time. For example:
+
+```markdown
+In section 4, the value for men should be 1.6 (Figure 2), not 1.8. Fix only that and give me the full updated file.
+```
+
+```markdown
+The page looks too busy. Use a white background, one accent colour and plain headings.
+```
+
+```markdown
+Section 7 doesn't run. Here is the error from the page: [PASTE]
+```
+
+```markdown
+Make the quiz harder: test reasoning about the method, not recall of numbers.
+```
+
+# What a single page can and can't do
+
+A single HTML file runs entirely in the reader's browser. That covers everything above, including live R, SQL and an AI tutor (because each reader brings their own key). You need a fuller **web app** with a server for:
+
+| You want… | Why a single page can't do it | Workaround |
+|---|---|---|
+| Logins or password protection | A password check inside the page can be read in its source | A platform with real access control |
+| Saving data across visitors or devices | The browser only remembers things for one person on one device | A database (web app), or embed a Google Form |
+| Collecting survey responses | No server to receive them | Embed a Google Form or REDCap survey |
+| An AI chat that works without readers' own keys | Your key would be visible to everyone in the page | Bring-your-own-key (as above), or a hosted chatbot service |
+| Heavy computation | Everything runs on the reader's device | Pre-compute results, or use a server |
+
+# Publishing options
+
+| Option | Effort | Notes |
+|---|---|---|
+| Open the downloaded file in your browser | None | Fine for testing and screen-sharing; only you can see it |
+| [Netlify Drop](https://app.netlify.com/drop){target="_blank"} | Drag and drop the folder | Gives a public link; a free account keeps it online |
+| [GitHub Pages](https://pages.github.com){target="_blank"} | Free GitHub account | Permanent address; best for pages with media files |
+
+Share links from ChatGPT or Claude are handy, but they don't run every element (live code, maps and the tutor often fail there). Whichever option you use, a published page is **public**: anyone with the link can see it.

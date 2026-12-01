@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why households matter: clustered logistic regression</title>
+<meta name="description" content="A teach-your-way sample page on the method behind Figure 2 of a Yaoundé SARS-CoV-2 serosurvey: logistic regression with household random intercepts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabulator/6.3.1/css/tabulator_simple.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css">
+<style>
+:root{--ink:#1f2933;--head:#102a43;--muted:#52606d;--faint:#7b8794;--line:#e4e7eb;--soft:#f5f7fa;--panel:#f8fafc;--accent:#0b6e99;--accent-soft:#e6f2f8;--good:#1d7a46;--bad:#b42318;--warn:#8a5a00}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;font:17px/1.65 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
+a{color:var(--accent)}
+code,pre,textarea.code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+h1,h2,h3{color:var(--head);letter-spacing:-.01em;line-height:1.25}
+button{font:inherit}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.topbar>.wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.topbar .brand{font-weight:700;color:var(--head);font-size:15px;margin-right:auto;text-decoration:none}
+.langs{display:flex;gap:6px}
+.langbtn{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;cursor:pointer;font-size:15px;font-weight:500;color:var(--ink)}
+.langbtn svg{width:24px;height:16px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.langbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--head)}
+.howtoggle{display:flex;align-items:center;gap:10px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:15px}
+.howtoggle .sw{width:34px;height:20px;border-radius:10px;background:#cbd2d9;position:relative;transition:.2s}
+.howtoggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.howtoggle[aria-pressed="true"]{background:var(--accent);color:#fff}
+.howtoggle[aria-pressed="true"] .sw{background:#7cc4e4}
+.howtoggle[aria-pressed="true"] .sw::after{left:16px}
+/* header */
+header.hero{padding:44px 0 10px}
+header.hero h1{font-size:2.2rem;margin:.2rem 0 .4rem;font-weight:700;letter-spacing:-.02em}
+header.hero .sub{color:var(--muted);font-size:1.08rem;margin:0}
+.kicker{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.notice{font-size:.95rem;color:var(--muted);margin:14px 0 0}
+/* contents */
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px 24px;margin:22px 0 6px}
+.toc .tg{display:flex;flex-direction:column;gap:2px}
+.toc .tg b{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--g);margin-bottom:4px;padding-bottom:4px;border-bottom:2px solid var(--gt2)}
+.toc a{text-decoration:none;color:var(--ink);font-size:.9rem;padding:1px 0}
+.toc a:hover{color:var(--g)}
+.toc .n{display:inline-block;width:1.7em;font-weight:600;color:var(--g);font-variant-numeric:tabular-nums}
+/* section colours */
+.g1{--g:#2b6cb0;--gt:#f1f6fc;--gt2:#cfe0f3}
+.g2{--g:#2f855a;--gt:#f0f8f3;--gt2:#cde8d7}
+.g3{--g:#b7791f;--gt:#fdf7ec;--gt2:#f2dfba}
+.g4{--g:#6b46c1;--gt:#f6f3fc;--gt2:#ddd2f3}
+.g5{--g:#5f6b7a;--gt:#f3f4f6;--gt2:#d9dde3}
+.ghead{margin:64px 0 18px;padding:16px 20px;background:var(--gt);border-left:5px solid var(--g);border-radius:8px}
+.ghead h2{margin:0;font-size:1.45rem;color:var(--g)}
+.ghead p{margin:.2rem 0 0;color:var(--muted);font-size:.95rem}
+/* artifacts */
+.art{margin:0 0 22px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--g);border-radius:10px;overflow:hidden}
+.art>.ahead{display:flex;gap:12px;align-items:center;padding:16px 22px 0}
+.art .num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--gt);color:var(--g);border:1px solid var(--gt2);display:grid;place-items:center;font-weight:700;font-size:.85rem;font-variant-numeric:tabular-nums}
+.art h2{margin:0;font-size:1.2rem}
+.art>.abody{padding:12px 22px 20px}
+.art>.abody>p:first-child{margin-top:0}
+details.how{border-top:1px solid var(--line);background:#fbfcfd}
+details.how>summary{cursor:pointer;padding:9px 22px;font-weight:500;color:var(--muted);font-size:.85rem;list-style:none}
+details.how>summary::before{content:"▸ ";}
+details.how[open]>summary::before{content:"▾ ";}
+details.how .hbody{padding:0 20px 16px;font-size:.92rem}
+details.how pre{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:.84rem;margin:.3rem 0 .8rem}
+details.how ul{margin:.2rem 0;padding-left:1.2rem}
+details.how h4{margin:.6rem 0 .2rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+/* controls */
+.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 12px;cursor:pointer;font-size:.92rem;color:var(--ink)}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;border-right:1px solid var(--line);background:#fff;padding:6px 12px;cursor:pointer;font-size:.9rem}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--head);font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+label.f{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:3px}
+select,input[type=number],input[type=text],input[type=password]{font:inherit;font-size:.95rem;padding:5px 8px;border:1px solid #cbd2d9;border-radius:6px;background:#fff;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr} header.hero h1{font-size:1.7rem} .topbar .brand{display:none}}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:#fff}
+.stat b{display:block;font-size:1.5rem;color:var(--head);font-variant-numeric:tabular-nums}
+.stat span{font-size:.85rem;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+/* glossary terms */
+.term{border-bottom:1.5px dotted var(--accent);cursor:help;color:inherit}
+.tip{position:absolute;z-index:2000;max-width:320px;background:var(--head);color:#fff;font-size:.86rem;line-height:1.45;padding:9px 12px;border-radius:7px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.glosslist{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;font-size:.92rem}
+.glosslist div b{display:block;color:var(--head)}
+@media (max-width:760px){.glosslist{grid-template-columns:1fr}}
+/* language artifact */
+.langcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.langcard{border:2px solid var(--line);border-radius:10px;padding:16px 12px;text-align:center;cursor:pointer;background:#fff}
+.langcard svg{width:72px;height:48px;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.langcard b{display:block;margin-top:8px;font-size:1.05rem;color:var(--head)}
+.langcard span{font-size:.82rem;color:var(--muted)}
+.langcard[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+/* svg explainer */
+#vexp{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+/* chart, map, table */
+#forest,#histo{width:100%}
+#map{height:430px;border:1px solid var(--line);border-radius:8px}
+.legend{background:#fff;padding:8px 10px;border-radius:6px;font-size:12px;line-height:1.5;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.legend i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+#table{border:1px solid var(--line);border-radius:8px;font-size:.88rem}
+/* calculator */
+.calc{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.pbar{position:relative;height:14px;background:var(--soft);border:1px solid var(--line);border-radius:7px;margin:10px 0 4px}
+.pbar .band{position:absolute;top:0;bottom:0;background:#9fcde3;border-radius:7px}
+.pbar .pt{position:absolute;top:-4px;width:4px;height:20px;margin-left:-2px;background:var(--head);border-radius:2px}
+.bigp{font-size:2.6rem;font-weight:700;color:var(--head);line-height:1}
+/* code */
+textarea.code{width:100%;min-height:220px;font-size:.86rem;line-height:1.5;border:1px solid #cbd2d9;border-radius:8px;padding:10px 12px;background:#fbfcfd;color:#102a43;resize:vertical;tab-size:2}
+.out{border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 12px;margin-top:8px;max-height:460px;overflow:auto}
+.out pre{margin:0 0 6px;white-space:pre-wrap;font-size:.83rem}
+.out pre.err{color:var(--bad)}
+.out canvas{max-width:100%;height:auto;display:block;margin:6px 0}
+.status{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:#cbd2d9}
+.dot.busy{background:#e0a400;animation:pulse 1s infinite} .dot.ok{background:var(--good)}
+@keyframes pulse{50%{opacity:.35}}
+/* tutor */
+.chat{border:1px solid var(--line);border-radius:8px;background:#fff;min-height:160px;max-height:620px;overflow:auto;padding:12px}
+.msg{margin:0 0 12px}
+.msg.user .bubble{background:var(--accent-soft);border-radius:10px;padding:8px 12px;display:inline-block;max-width:90%}
+.msg.user{text-align:right}
+.msg.user .bubble{text-align:left}
+.msg.bot .bubble{white-space:pre-wrap}
+.toolcall{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;background:var(--panel);padding:8px 10px;margin:8px 0;font-size:.86rem}
+.toolcall .tl{font-weight:600;color:var(--head)}
+.toolcall pre{white-space:pre-wrap;font-size:.8rem;margin:4px 0;max-height:220px;overflow:auto}
+.toolcall textarea.code{min-height:90px;font-size:.8rem}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);border-radius:999px;background:#fff;padding:4px 11px;font-size:.84rem;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.keyrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.prov{font-size:.85rem;font-weight:600}
+table.sqlres{border-collapse:collapse;font-size:.8rem;margin:4px 0}
+table.sqlres td,table.sqlres th{border:1px solid var(--line);padding:2px 7px;text-align:left}
+/* quiz */
+.qcard{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#fff}
+.qtype{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.qtext{font-weight:600;color:var(--head);margin:.3rem 0 .8rem}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid #cbd2d9;border-radius:8px;background:#fff;padding:8px 12px;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.right{border-color:var(--good);background:#e8f5ee}
+.opt.wrong{border-color:var(--bad);background:#fdecea}
+.fb{margin-top:10px;font-size:.92rem;padding:8px 12px;border-radius:7px;background:var(--panel);border:1px solid var(--line)}
+.fb.good{border-color:#a6d8bb;background:#eef8f2} .fb.bad{border-color:#f3b8b2;background:#fdf1ef}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.match ol,.match ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.match li{border:1px solid #cbd2d9;border-radius:8px;padding:8px 10px;background:#fff;font-size:.9rem;min-height:58px;display:flex;align-items:center}
+.match ol li{background:var(--panel);font-weight:600;color:var(--head)}
+.match ul li{cursor:grab}
+.match ul li.right{border-color:var(--good);background:#eef8f2} .match ul li.wrong{border-color:var(--bad);background:#fdf1ef}
+.sortable-ghost{opacity:.4}
+.qnav{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pdots{display:flex;gap:6px;margin-left:auto}
+.pdots button{width:26px;height:26px;border-radius:50%;border:1px solid #cbd2d9;background:#fff;font-size:.75rem;cursor:pointer;padding:0}
+.pdots button.done{background:var(--accent-soft);border-color:var(--accent)}
+.pdots button.cur{outline:2px solid var(--head);outline-offset:1px}
+/* flashcards */
+.flash{perspective:1000px;height:200px;cursor:pointer;margin:6px 0 10px}
+.flash .inner{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flash.flipped .inner{transform:rotateY(180deg)}
+.flash .face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;padding:18px 26px;text-align:center}
+.flash .front{background:var(--panel);font-size:1.5rem;font-weight:700;color:var(--head)}
+.flash .back{background:#fff;transform:rotateY(180deg);font-size:1rem}
+/* slides */
+.deckwrap{border:1px solid var(--line);border-radius:8px;overflow:hidden;aspect-ratio:16/9;background:#fff}
+.deckwrap .reveal{height:100%}
+.reveal h2{font-family:Inter,system-ui,sans-serif!important;color:var(--head)!important;font-size:1.5em!important;text-transform:none!important;letter-spacing:-.01em}
+.reveal{font-family:Inter,system-ui,sans-serif!important;font-size:26px!important}
+.reveal ul{display:block!important;text-align:left}
+.reveal .slides section{text-align:left}
+.reveal .big{font-size:2.6em;font-weight:700;color:var(--accent);line-height:1.1}
+.reveal .controls,.reveal .progress{color:var(--accent)!important}
+#printslides{display:none}
+/* share */
+.qr{display:inline-block;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.qr svg{display:block;width:180px;height:180px}
+pre.cite{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:.82rem}
+/* media */
+figure{margin:0} figure img{width:100%;border-radius:8px;border:1px solid var(--line)}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
+audio,video{width:100%}
+.transcript{font-size:.9rem;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:24px 0 50px;font-size:.88rem;color:var(--muted)}
+/* print modes */
+@media print{
+  body.print-cards>*:not(#printcards){display:none!important}
+  body.print-cards #printcards{display:grid!important;grid-template-columns:1fr 1fr;gap:0}
+  #printcards>div{border:1px dashed #999;padding:18px;min-height:120px;break-inside:avoid;font-size:13pt}
+  body.print-slides>*:not(#printslides){display:none!important}
+  body.print-slides #printslides{display:block!important}
+  #printslides section{width:100%;height:100vh;padding:40px 56px;break-after:page;font-family:Inter,sans-serif}
+  #printslides h2{font-size:28pt;color:#102a43;margin:0 0 18px}
+  #printslides li{font-size:17pt;margin:6px 0}
+  @page{size:landscape;margin:0}
+}
+#printcards{display:none}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="#top">Teach your way · sample</a>
+  <div class="langs" role="group" aria-label="Language">
+    <button class="langbtn" data-lang="en" aria-pressed="true"><svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</button>
+    <button class="langbtn" data-lang="fr" aria-pressed="false"><svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>FR</button>
+    <button class="langbtn" data-lang="de" aria-pressed="false"><svg viewBox="0 0 5 3"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg>DE</button>
+  </div>
+  <button class="howtoggle" id="howToggle" aria-pressed="false"><span class="sw"></span><span data-i18n="tb_how">Show prompts &amp; checks</span></button>
+</div></div>
+
+<div class="wrap" id="top">
+<header class="hero">
+  <div class="kicker" data-i18n="kicker">Teach your way · sample page</div>
+  <h1 data-i18n="page_title">Why households matter: logistic regression with clustered data</h1>
+  <p class="sub" data-i18n-html="page_sub">The method behind Figure 2 of <a href="https://doi.org/10.1038/s41467-021-25946-0" target="_blank">Nwosu et al. (2021)</a>, a SARS-CoV-2 antibody survey of 971 people in 180 households in Yaoundé, Cameroon.</p>
+</header>
+
+<p class="notice" data-i18n-html="notice"></p>
+
+<nav class="toc" id="toc" aria-label="Contents"></nav>
+
+<div class="ghead g1" id="g1"><h2 data-i18n="g1"></h2><p data-i18n="g1_sub"></p></div>
+
+<section class="art g1" id="a01" data-tags="text">
+  <div class="ahead"><div class="num">01</div><div><h2 data-i18n="a01">Plain-language explanation</h2></div></div>
+  <div class="abody">
+    <p data-i18n-html="expl_p1"></p>
+    <p data-i18n-html="expl_p2"></p>
+    <p data-i18n-html="expl_p3"></p>
+    <div class="stats">
+      <div class="stat"><b>971</b><span data-i18n="st_people">people tested</span></div>
+      <div class="stat"><b>180</b><span data-i18n="st_hh">households</span></div>
+      <div class="stat"><b>1.6×</b><span data-i18n="st_or">odds for men vs women</span></div>
+      <div class="stat"><b>0.51</b><span data-i18n="st_sd">household SD (log-odds, our refit)</span></div>
+    </div>
+    <details><summary class="small" style="cursor:pointer;color:var(--accent);font-weight:600" data-i18n="gloss_head">All terms (glossary)</summary><div class="glosslist" id="gloss" style="margin-top:10px"></div></details>
+  </div>
+</section>
+
+<section class="art g1" id="a02" data-tags="interactive">
+  <div class="ahead"><div class="num">02</div><div><h2 data-i18n="a02">Language switcher</h2></div></div>
+  <div class="abody">
+    <p data-i18n-html="lang_intro"></p>
+    <div class="langcards" role="group" aria-label="Language">
+      <button class="langcard" data-lang="en"><svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg><b>English</b><span>original</span></button>
+      <button class="langcard" data-lang="fr"><svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg><b>Français</b><span data-i18n="ai_tr">AI translation, not yet reviewed</span></button>
+      <button class="langcard" data-lang="de"><svg viewBox="0 0 5 3"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg><b>Deutsch</b><span data-i18n="ai_tr2">AI translation, not yet reviewed</span></button>
+    </div>
+    <p class="small muted" data-i18n="lang_scope">Translated here: headings, artifacts 01–03, the quiz (11) and the flashcards (12). The other artifacts stay in English.</p>
+  </div>
+</section>
+
+<section class="art g1" id="a03" data-tags="graphic">
+  <div class="ahead"><div class="num">03</div><div><h2 data-i18n="a03">Animated visual explainer</h2></div></div>
+  <div class="abody">
+    <svg id="vexp" viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Arial, sans-serif" role="img" aria-labelledby="vexpTitle">
+      <title id="vexpTitle">Why the model needs household random intercepts</title>
+      <rect width="1200" height="600" fill="#ffffff"/>
+      <text x="40" y="54" font-size="30" font-weight="700" fill="#102a43" data-i18n="va_title">Why the model needs household random intercepts</text>
+      <!-- panel frames -->
+      <g fill="#f8fafc" stroke="#e4e7eb" stroke-width="2"><rect x="40" y="86" width="360" height="420" rx="14"/><rect x="420" y="86" width="360" height="420" rx="14"/><rect x="800" y="86" width="360" height="420" rx="14"/></g>
+      <g font-size="18" font-weight="700" fill="#102a43"><text x="62" y="124" data-i18n="va_h1">1 · People come in households</text><text x="442" y="124" data-i18n="va_h2">2 · Each household, its own baseline</text><text x="822" y="124" data-i18n="va_h3">3 · Effects are shared</text></g>
+      <g font-size="15" fill="#52606d"><text x="62" y="150" data-i18n="va_s1">971 people in 180 households</text><text x="442" y="150" data-i18n="va_s2">Spread of baselines: SD 0.51 (log-odds)</text><text x="822" y="150" data-i18n="va_s3">Men: odds × 1.6 in every household</text></g>
+      <!-- panel 1: households -->
+      <g id="hhs"></g>
+      <g font-size="13" fill="#52606d"><circle cx="78" cy="482" r="7" fill="#0b6e99"/><text x="92" y="487" data-i18n="va_pos">IgG-positive</text><circle cx="220" cy="482" r="7" fill="#fff" stroke="#9aa5b1" stroke-width="2"/><text x="234" y="487" data-i18n="va_neg">negative</text></g>
+      <!-- panel 2: baselines -->
+      <line x1="600" y1="186" x2="600" y2="420" stroke="#9aa5b1" stroke-dasharray="5 5" stroke-width="2"/>
+      <text x="600" y="440" text-anchor="middle" font-size="13" fill="#52606d" data-i18n="va_avg">average household</text>
+      <line x1="450" y1="460" x2="750" y2="460" stroke="#102a43" stroke-width="2"/>
+      <path d="M750 460l-10 -6v12z" fill="#102a43"/>
+      <text x="450" y="484" font-size="13" fill="#52606d" data-i18n="va_low">lower odds</text>
+      <text x="750" y="484" text-anchor="end" font-size="13" fill="#52606d" data-i18n="va_high">higher odds</text>
+      <g id="bases"></g>
+      <!-- panel 3: shared effect -->
+      <g id="shared"></g>
+      <g font-size="13" fill="#52606d"><circle cx="840" cy="482" r="7" fill="#fff" stroke="#0b6e99" stroke-width="2.5"/><text x="854" y="487" data-i18n="va_women">women</text><circle cx="960" cy="482" r="7" fill="#0b6e99"/><text x="974" y="487" data-i18n="va_men">men</text></g>
+      <!-- bottom band -->
+      <rect x="40" y="526" width="1120" height="52" rx="10" fill="#e6f2f8"/>
+      <text x="600" y="559" text-anchor="middle" font-size="18" font-weight="600" fill="#102a43" data-i18n="va_bottom">Ignore households, and intervals come out too narrow: slightly here, a lot when clustering is strong.</text>
+    </svg>
+    <div class="row"><button class="btn" id="dlSvg" data-i18n="dl_svg">Download SVG</button><button class="btn" id="dlPng" data-i18n="dl_png">Download PNG</button><span class="small muted" data-i18n="va_note">Household dots in panel 1 are illustrative, not real households.</span></div>
+  </div>
+</section>
+
+<div class="ghead g2" id="g2"><h2 data-i18n="g2"></h2><p data-i18n="g2_sub"></p></div>
+
+<section class="art g2" id="a04" data-tags="interactive,lib:Plotly">
+  <div class="ahead"><div class="num">04</div><div><h2 data-i18n="a04">Interactive chart: Figure 2, with and without households</h2></div></div>
+  <div class="abody">
+    <p>Odds ratios for IgG seropositivity from our refit of the public data (n = 961; the paper used 966). Switch between the model with household random intercepts and the same model ignoring households, and compare the interval widths. Diamonds mark the three odds ratios the paper reports in its text.</p>
+    <div class="row"><div class="seg" id="fSeg"><button data-m="both" aria-pressed="true">Both models</button><button data-m="mm" aria-pressed="false">With household intercepts</button><button data-m="glm" aria-pressed="false">Ignoring households</button></div>
+      <label class="small"><input type="checkbox" id="fPaper" checked> Paper values</label></div>
+    <div id="forest"></div>
+    <p class="small muted" id="fNote"></p>
+  </div>
+</section>
+
+<section class="art g2" id="a05" data-tags="data,lib:Tabulator">
+  <div class="ahead"><div class="num">05</div><div><h2 data-i18n="a05">Data table</h2></div></div>
+  <div class="abody">
+    <p>The public survey data, one row per person. Sort by clicking a column, filter with the boxes under each heading, and download what you see. Household coordinates are left out of this table.</p>
+    <div class="row"><button class="btn primary" id="tDl">Download CSV (filtered rows)</button><button class="btn" id="tClear">Clear filters</button><span class="small muted" id="tCount"></span></div>
+    <div id="table"></div>
+  </div>
+</section>
+
+<section class="art g2" id="a06" data-tags="data,lib:Leaflet">
+  <div class="ahead"><div class="num">06</div><div><h2 data-i18n="a06">Map: clustering in space</h2></div></div>
+  <div class="abody">
+    <p>Crude IgG seroprevalence in the nine neighbourhoods of the Cité Verte health district. Click an area for details. People cluster in neighbourhoods as well as households, but neighbourhood did not meet the paper's screening threshold for the multivariable model (p &lt; 0.30), so Figure 2 does not include it.</p>
+    <div id="map"></div>
+    <p class="small muted">Boundaries: health areas from the study's public data. Tiles © OpenStreetMap contributors. Areas show neighbourhood totals only, never individual households.</p>
+  </div>
+</section>
+
+<div class="ghead g3" id="g3"><h2 data-i18n="g3"></h2><p data-i18n="g3_sub"></p></div>
+
+<section class="art g3" id="a07" data-tags="interactive">
+  <div class="ahead"><div class="num">07</div><div><h2 data-i18n="a07">Predicted-probability calculator</h2></div></div>
+  <div class="abody">
+    <p>Figure 2 gives odds ratios only. To turn them into a probability you also need the <b>intercept</b>, which the paper does not report, so this calculator uses our refit. The last slider shows what the random intercept does: the same person, in a household with a higher or lower baseline.</p>
+    <div class="calc" id="calc">
+      <label class="f">Sex<select id="c_sex"><option>Female</option><option>Male</option></select></label>
+      <label class="f">Age group<select id="c_age"><option>5-14</option><option>15-29</option><option>30-44</option><option>45-64</option><option>65+</option></select></label>
+      <label class="f">Height (cm)<input type="number" id="c_h" value="165" min="90" max="210"></label>
+      <label class="f">Weight (kg)<input type="number" id="c_w" value="62" min="15" max="200"></label>
+      <label class="f">People in household<input type="number" id="c_hh" value="4" min="1" max="20"></label>
+      <label class="f">Education<select id="c_edu"><option>Secondary</option><option>No formal instruction</option><option>Primary</option><option>University</option></select></label>
+      <label class="f">Contact with a COVID-19 case<select id="c_case"><option>No</option><option>Yes</option><option>Don't know</option></select></label>
+      <label class="f">Contact with an international traveller<select id="c_trav"><option>No</option><option>Yes</option><option>Don't know</option></select></label>
+    </div>
+    <label class="f" style="margin-top:14px">This household's baseline: <b id="c_reLab" style="color:var(--head)">typical (0 SD)</b><input type="range" id="c_re" min="-2" max="2" step="0.5" value="0"></label>
+    <div class="grid2" style="margin-top:12px;align-items:center">
+      <div><div class="bigp" id="c_p">–</div><div class="small muted" id="c_ci"></div><div class="pbar"><div class="band" id="c_band"></div><div class="pt" id="c_pt"></div></div><div class="small muted" style="display:flex;justify-content:space-between"><span>0%</span><span>50%</span><span>100%</span></div></div>
+      <div class="small"><div id="c_bmi" class="muted"></div><div id="c_or"></div><button class="btn" id="c_ref" style="margin-top:8px">Set everything to the reference groups</button></div>
+    </div>
+    <p class="small muted" style="margin-top:12px">The interval reflects uncertainty in the fixed effects only. This describes people in this 2020 survey; it is not a personal risk score.</p>
+  </div>
+</section>
+
+<section class="art g3" id="a08" data-tags="interactive,lib:Plotly">
+  <div class="ahead"><div class="num">08</div><div><h2 data-i18n="a08">What-if simulation: how much does clustering matter?</h2></div></div>
+  <div class="abody">
+    <p>We simulate 300 surveys of 180 households where the true prevalence is 30%, then ask: how much do the estimates really vary, and how often would a standard 95% interval that <i>ignores</i> households contain the truth?</p>
+    <div class="grid2">
+      <label class="f">Clustering (ICC): <b id="o_icc" style="color:var(--head)"></b><input type="range" id="s_icc" min="0" max="0.5" step="0.01" value="0.07"></label>
+      <label class="f">People per household: <b id="o_m" style="color:var(--head)"></b><input type="range" id="s_m" min="1" max="10" step="0.1" value="5.4"></label>
+    </div>
+    <div class="row"><button class="btn primary" id="runSim">Run 300 surveys</button><button class="btn" data-preset="0.07,5.4">This survey (ICC ≈ 0.07, 5.4 per household)</button><button class="btn" data-preset="0,5.4">No clustering</button><button class="btn" data-preset="0.3,8">Strong clustering</button></div>
+    <div class="stats">
+      <div class="stat"><b id="h_sd">–</b><span>real spread of estimates (SD)</span></div>
+      <div class="stat"><b id="h_naive">–</b><span>spread assumed if we ignore households</span></div>
+      <div class="stat"><b id="h_deff">–</b><span>design effect (formula: <span id="h_deff_f"></span>)</span></div>
+      <div class="stat"><b id="h_cov">–</b><span>naive 95% intervals containing the truth</span></div>
+    </div>
+    <div id="histo"></div>
+  </div>
+</section>
+
+<section class="art g3" id="a09" data-tags="code,lib:webR">
+  <div class="ahead"><div class="num">09</div><div><h2 data-i18n="a09">Live R code (runs in your browser)</h2></div></div>
+  <div class="abody">
+    <p>Real R, running in this page with <a href="https://docs.r-wasm.org/webr/" target="_blank">webR</a>. The survey data are loaded as <code>df</code>, with the same variable coding as our refit. Edit the code and run it again. The first run downloads R (about 20 seconds), and the lme4 example downloads that package too (up to a minute more).</p>
+    <div class="row"><div class="seg" id="exSeg"><button data-ex="0" aria-pressed="true">1 · Ignore households (glm)</button><button data-ex="1" aria-pressed="false">2 · Household intercepts (lme4)</button><button data-ex="2" aria-pressed="false">3 · How clustered?</button></div></div>
+    <textarea class="code" id="rCode" spellcheck="false" aria-label="R code"></textarea>
+    <div class="row"><button class="btn primary" id="runR">▶ Run (Ctrl/Cmd + Enter)</button><button class="btn" id="resetR">Reset example</button><div class="status"><span class="dot" id="rDot"></span><span id="rStatus">R not started yet</span></div></div>
+    <div class="out" id="rOut"><pre class="muted">Output appears here.</pre></div>
+  </div>
+</section>
+
+<section class="art g3" id="a10" data-tags="ai,lib:Vercel AI SDK,lib:DuckDB">
+  <div class="ahead"><div class="num">10</div><div><h2 data-i18n="a10">AI tutor (bring your own key), with SQL on the data</h2></div></div>
+  <div class="abody">
+    <p>Ask questions about the method. The tutor can <b>search the paper</b>, <b>query the data with SQL</b> and <b>run R</b>, and every search and query it makes appears below its answer, in boxes you can edit and run again.</p>
+    <div class="keyrow">
+      <label class="f">API key (OpenAI, Anthropic or OpenRouter)<input type="password" id="k_key" placeholder="sk-…" autocomplete="off"></label>
+      <label class="f">Model<select id="k_model" disabled><option>Paste a key first</option></select></label>
+    </div>
+    <div class="row small"><span class="prov" id="k_prov"></span><span class="muted">Your key stays in this browser tab and goes only to the provider you chose. It is forgotten when you close the tab.</span></div>
+    <details class="small"><summary style="cursor:pointer;color:var(--muted)">Advanced: custom OpenAI-compatible endpoint</summary><label class="f" style="margin-top:6px">Base URL (for example a local model server)<input type="text" id="k_base" placeholder="http://localhost:11434/v1"></label><label class="f">Model name<input type="text" id="k_custom_model" placeholder="model id"></label></details>
+    <div class="chips" id="chips"></div>
+    <div class="chat" id="chat"><p class="muted small" style="margin:0">Paste a key, choose a model, then ask a question or click a suggestion.</p></div>
+    <div class="row"><input type="text" id="k_q" placeholder="Ask about the method…" style="flex:1;min-width:220px"><button class="btn primary" id="k_send">Send</button><button class="btn" id="k_clear">Clear chat</button></div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--accent);font-weight:600" class="small">Run SQL yourself</summary>
+      <p class="small muted">The data are in a table called <code>survey</code>. The first query downloads DuckDB (a few MB).</p>
+      <textarea class="code" id="sqlCode" spellcheck="false" style="min-height:110px">SELECT
+  CASE WHEN n_household_aged_15plus + n_household_under15 >= 6 THEN '6+' ELSE 'under 6' END AS household_size,
+  COUNT(*) AS people,
+  ROUND(100 * AVG(CASE WHEN igg_result = 'Positive' THEN 1 ELSE 0 END), 1) AS pct_igg_positive
+FROM survey
+GROUP BY 1
+ORDER BY 1;</textarea>
+      <div class="row"><button class="btn primary" id="runSql">▶ Run SQL</button><span class="small muted" id="sqlStatus"></span></div>
+      <div class="out" id="sqlOut"><pre class="muted">Results appear here.</pre></div>
+    </details>
+  </div>
+</section>
+
+<div class="ghead g4" id="g4"><h2 data-i18n="g4"></h2><p data-i18n="g4_sub"></p></div>
+
+<section class="art g4" id="a11" data-tags="learning,lib:SortableJS">
+  <div class="ahead"><div class="num">11</div><div><h2 data-i18n="a11">Quiz</h2></div></div>
+  <div class="abody">
+    <p class="small muted" data-i18n="q_intro">One question at a time. Your answers are saved in this browser, so you can come back later.</p>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="art g4" id="a12" data-tags="learning">
+  <div class="ahead"><div class="num">12</div><div><h2 data-i18n="a12">Flashcards</h2></div></div>
+  <div class="abody">
+    <div class="flash" id="flash" tabindex="0" role="button"><div class="inner"><div class="face front" id="fcFront"></div><div class="face back" id="fcBack"></div></div></div>
+    <div class="row"><button class="btn" id="fcPrev" data-i18n="fc_prev">← Previous</button><button class="btn" id="fcFlip" data-i18n="fc_flip">Flip</button><button class="btn" id="fcNext" data-i18n="fc_next">Next →</button><button class="btn" id="fcShuffle" data-i18n="fc_shuffle">Shuffle</button><span class="small muted" id="fcCount"></span></div>
+    <div class="row"><button class="btn primary" id="fcCsv" data-i18n="fc_csv">Download CSV (Anki, Quizlet)</button><button class="btn" id="fcPrint" data-i18n="fc_print">Print cards</button></div>
+  </div>
+</section>
+
+<section class="art g4" id="a13" data-tags="export,lib:Reveal.js,lib:PptxGenJS">
+  <div class="ahead"><div class="num">13</div><div><h2 data-i18n="a13">Slides, with PDF and PowerPoint export</h2></div></div>
+  <div class="abody">
+    <p>A six-slide summary you could reuse in a lecture. Click the slides, then use the arrow keys. The PowerPoint file is rebuilt from the same content, so it is editable but looks a little different.</p>
+    <div class="deckwrap"><div class="reveal" id="deck"><div class="slides" id="deckSlides"></div></div></div>
+    <div class="row"><button class="btn primary" id="dlPptx">Download PowerPoint (.pptx)</button><button class="btn" id="dlPdf">Save as PDF (print)</button></div>
+  </div>
+</section>
+
+<section class="art g4" id="a14" data-tags="export,lib:qrcode-generator">
+  <div class="ahead"><div class="num">14</div><div><h2 data-i18n="a14">Share: QR code and citation</h2></div></div>
+  <div class="abody">
+    <div class="grid2">
+      <div>
+        <div class="seg" id="qrSeg"><button data-qr="page" aria-pressed="true">This page</button><button data-qr="paper" aria-pressed="false">The paper</button></div>
+        <div style="margin-top:10px" class="qr" id="qr"></div>
+        <div class="small muted" id="qrUrl" style="word-break:break-all;margin-top:6px"></div>
+        <div class="row"><button class="btn" id="qrDl">Download QR (PNG)</button></div>
+      </div>
+      <div>
+        <div class="seg" id="citeSeg"><button data-c="apa" aria-pressed="true">APA</button><button data-c="bib" aria-pressed="false">BibTeX</button></div>
+        <pre class="cite" id="cite"></pre>
+        <button class="btn" id="citeCopy">Copy</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ghead g5" id="g5"><h2 data-i18n="g5"></h2><p data-i18n="g5_sub"></p></div>
+
+<section class="art g5" id="a15" data-tags="media">
+  <div class="ahead"><div class="num">15</div><div><h2 data-i18n="a15">Image</h2></div></div>
+  <div class="abody">
+    <figure><img src="assets/survey_team.jpg" alt="Members of the Yaoundé survey team in the field." loading="lazy"><figcaption>The survey team in Yaoundé. On this sample we used a real photo; in the exercise you can also generate an illustration in ChatGPT or Gemini.</figcaption></figure>
+  </div>
+</section>
+
+<section class="art g5" id="a16" data-tags="media">
+  <div class="ahead"><div class="num">16</div><div><h2 data-i18n="a16">Audio explainer</h2></div></div>
+  <div class="abody">
+    <audio controls preload="none" src="assets/audio_method_en.m4a"></audio>
+    <details style="margin-top:8px"><summary class="small" style="cursor:pointer;color:var(--accent);font-weight:600">Transcript</summary><p class="transcript">__AUDIO_TRANSCRIPT__</p></details>
+  </div>
+</section>
+
+<section class="art g5" id="a17" data-tags="media">
+  <div class="ahead"><div class="num">17</div><div><h2 data-i18n="a17">Video</h2></div></div>
+  <div class="abody">
+    <video controls preload="none" poster="assets/video_poster.jpg" src="assets/video_method_en.mp4"></video>
+    <p class="small muted">A narrated walk-through of the slides from artifact 13. A NotebookLM Video Overview or a screen recording of you would work just as well.</p>
+  </div>
+</section>
+
+<footer>
+  <p data-i18n-html="foot">Sample page for the UZH webinar, session 2. Built with AI assistance and checked by a human; the French and German are AI translations that a native speaker has not yet reviewed. Data and paper: Nwosu et al. (2021), <i>Nature Communications</i>, CC BY 4.0.</p>
+</footer>
+</div>
+
+<div class="tip" id="tip" hidden></div>
+<div id="printcards"></div>
+<div id="printslides"></div>
+
+<script type="application/json" id="d-model">__RISK_MODEL__</script>
+<script type="application/json" id="d-neigh">__NEIGH__</script>
+<script type="application/json" id="d-geo">__GEO__</script>
+<script type="application/json" id="d-paper">__PAPER__</script>
+<script type="application/json" id="d-csv">__CSV__</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.34.0/plotly.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tabulator/6.3.1/js/tabulator.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
+<script>
+"use strict";
+const PAGE_URL = "https://kendavidn.github.io/uzh_webinar/method_explainer.html";
+const DOI_URL = "https://doi.org/10.1038/s41467-021-25946-0";
+const $ = id => document.getElementById(id);
+const J = id => JSON.parse($(id).textContent);
+const RM = J("d-model"), NEIGH = J("d-neigh"), GEO = J("d-geo"), PAPER = J("d-paper"), CSV = J("d-csv");
+
+/* ============ TRANSLATIONS ============ */
+const T = {
+en:{kicker:"Teach your way · sample page", tb_how:"Show prompts & checks",
+ page_title:"Why households matter: logistic regression with clustered data",
+ page_sub:'The method behind Figure 2 of <a href="https://doi.org/10.1038/s41467-021-25946-0" target="_blank">Nwosu et al. (2021)</a>, a SARS-CoV-2 antibody survey of 971 people in 180 households in Yaoundé, Cameroon.',
+ notice:'Each numbered block below is one <b>artifact</b> an AI model built from a short prompt. Switch on <b>Show prompts &amp; checks</b> to see how each was made and checked.',
+
+ g1:"Understand", g1_sub:"The idea in words and pictures", g2:"Explore", g2_sub:"The results and the data behind them", g3:"Try it", g3_sub:"Change the inputs, run the code, ask questions", g4:"Practise & share", g4_sub:"Test yourself and take it with you", g5:"Made in other tools", g5_sub:"Image, audio and video, made separately and then added to the page",
+ toc_a:"Part A · Built from the main prompt", toc_b:"Part B · Made in other tools",
+ partA:"Part A · Built from the main prompt", partA_sub:"The model writes these directly as code inside one HTML file.",
+ partB:"Part B · Made in other tools, then added", partB_sub:"Chat models can't put these files inside the page themselves. Make each one separately, check it, then ask the model to add it.",
+ a01:"Explanation", a02:"Language switcher", a03:"Animated diagram", a04:"Interactive chart", a05:"Data table", a06:"Map", a07:"Calculator", a08:"What-if simulation", a09:"Live R code", a10:"AI tutor", a11:"Quiz", a12:"Flashcards", a13:"Slides with export", a14:"QR code & citation", a15:"Image", a16:"Audio", a17:"Video",
+ t_text:"Text", t_interactive:"Interactive", t_graphic:"Graphic", t_data:"Data", t_code:"Live code", t_ai:"AI", t_learning:"Learning", t_export:"Export", t_media:"Media file",
+ expl_p1:'In the Yaoundé survey, each person either had IgG antibodies or did not. To study which characteristics go with testing positive, the authors used <span class="term" data-t="logit">logistic regression</span>, which models the <span class="term" data-t="logodds">log-odds</span> of a yes/no outcome. Each predictor gets an <span class="term" data-t="or">odds ratio</span>: men, for example, had 1.6 times the <span class="term" data-t="odds">odds</span> of testing positive compared with women, holding the other variables fixed.',
+ expl_p2:'But the 971 people were not sampled one by one. The survey visited 180 households and tested everyone in them. People who share a home share exposure, so their results are <span class="term" data-t="cluster">clustered</span>. Treating them as independent pretends we have more information than we do, and makes <span class="term" data-t="ci">confidence intervals</span> too narrow.',
+ expl_p3:'The fix is a <span class="term" data-t="ri">random intercept</span> for each household: every household gets its own baseline log-odds, drawn from a common distribution, while the effects of sex, age and the other predictors are shared by everyone. This is a <span class="term" data-t="mixed">mixed-effects model</span>, and it is the model behind Figure 2. In our refit of the public data, household baselines vary with a standard deviation of 0.51 on the log-odds scale (an <span class="term" data-t="icc">ICC</span> of about 0.07), so the intervals widen only slightly here. With stronger clustering the difference is much larger: try artifact 08.',
+ st_people:"people tested", st_hh:"households", st_or:"odds for men vs women", st_sd:"household SD (log-odds, our refit)", gloss_head:"All terms (glossary)",
+ lang_intro:'Cameroon has two official languages, French and English, so a page for the study community should offer both. Pick a language: the switch above and these cards do the same thing.',
+ ai_tr:"AI translation, not yet reviewed", ai_tr2:"AI translation, not yet reviewed",
+ lang_scope:"Translated here: headings, artifacts 01–03, the quiz (11) and the flashcards (12). The other artifacts stay in English.",
+ va_title:"Why the model needs household random intercepts", va_h1:"1 · People come in households", va_h2:"2 · Each household, its own baseline", va_h3:"3 · Effects are shared",
+ va_s1:"971 people in 180 households", va_s2:"Spread of baselines: SD 0.51 (log-odds)", va_s3:"Men: odds × 1.6 in every household",
+ va_pos:"IgG-positive", va_neg:"negative", va_avg:"average household", va_low:"lower odds", va_high:"higher odds", va_women:"women", va_men:"men",
+ va_bottom:"Ignore households, and intervals come out too narrow: slightly here, a lot when clustering is strong.",
+ va_note:"Household dots in panel 1 are illustrative, not real households.", dl_svg:"Download SVG", dl_png:"Download PNG",
+ q_intro:"One question at a time. Your answers are saved in this browser, so you can come back later.",
+ q_check:"Check", q_next:"Next →", q_prev:"← Back", q_reset:"Start over", q_of:"Question {i} of {n}", q_score:"Score so far: {s} of {n}", q_right:"Correct.", q_wrong:"Not quite.", q_show:"Show answer", q_drag:"Drag the definitions on the right so each lines up with its term.", q_type:"Type your answer",
+ qt_mcq:"Multiple choice", qt_fill:"Fill in the blank", qt_match:"Matching",
+ fc_prev:"← Previous", fc_flip:"Flip", fc_next:"Next →", fc_shuffle:"Shuffle", fc_csv:"Download CSV (Anki, Quizlet)", fc_print:"Print cards", fc_n:"Card {i} of {n}",
+ foot:'Sample page for the UZH webinar, session 2. Built with AI assistance and checked by a human; the French and German are AI translations that a native speaker has not yet reviewed. Data and paper: Nwosu et al. (2021), <i>Nature Communications</i>, CC BY 4.0.'},
+fr:{kicker:"Enseignez à votre façon · page exemple", tb_how:"Afficher prompts et vérifications",
+ page_title:"Pourquoi les ménages comptent : la régression logistique avec des données groupées",
+ page_sub:'La méthode derrière la figure 2 de <a href="https://doi.org/10.1038/s41467-021-25946-0" target="_blank">Nwosu et al. (2021)</a>, une enquête sur les anticorps anti-SARS-CoV-2 menée auprès de 971 personnes dans 180 ménages à Yaoundé, Cameroun.',
+ notice:'Chaque bloc numéroté ci-dessous est un <b>artefact</b> qu’un modèle d’IA a construit à partir d’un court prompt. Activez <b>Afficher prompts et vérifications</b> pour voir comment chacun a été fait et vérifié.',
+
+ g1:"Comprendre", g1_sub:"L’idée en mots et en images", g2:"Explorer", g2_sub:"Les résultats et les données", g3:"Essayer", g3_sub:"Changer les paramètres, exécuter le code, poser des questions", g4:"S’exercer et partager", g4_sub:"Testez-vous et emportez-le", g5:"Créé dans d’autres outils", g5_sub:"Image, audio et vidéo, créés à part puis ajoutés à la page",
+ toc_a:"Partie A · Construit par le prompt principal", toc_b:"Partie B · Créé dans d’autres outils",
+ partA:"Partie A · Construit par le prompt principal", partA_sub:"Le modèle écrit ces éléments directement en code dans un seul fichier HTML.",
+ partB:"Partie B · Créé dans d’autres outils, puis ajouté", partB_sub:"Les modèles de chat ne peuvent pas insérer eux-mêmes ces fichiers dans la page. Créez-les séparément, vérifiez-les, puis demandez au modèle de les ajouter.",
+ a01:"Explication", a02:"Sélecteur de langue", a03:"Schéma animé", a04:"Graphique interactif", a05:"Tableau de données", a06:"Carte", a07:"Calculateur", a08:"Simulation", a09:"Code R en direct", a10:"Tuteur IA", a11:"Quiz", a12:"Cartes mémoire", a13:"Diapositives et export", a14:"Code QR et citation", a15:"Image", a16:"Audio", a17:"Vidéo",
+ t_text:"Texte", t_interactive:"Interactif", t_graphic:"Graphique", t_data:"Données", t_code:"Code en direct", t_ai:"IA", t_learning:"Apprentissage", t_export:"Export", t_media:"Fichier média",
+ expl_p1:'Dans l’enquête de Yaoundé, chaque personne avait ou n’avait pas d’anticorps IgG. Pour étudier quelles caractéristiques vont de pair avec un test positif, les auteurs ont utilisé la <span class="term" data-t="logit">régression logistique</span>, qui modélise le <span class="term" data-t="logodds">log-odds</span> d’un résultat oui/non. Chaque facteur reçoit un <span class="term" data-t="or">rapport de cotes</span> : les hommes, par exemple, avaient une <span class="term" data-t="odds">cote</span> d’être positifs 1,6 fois plus élevée que les femmes, à autres variables égales.',
+ expl_p2:'Mais les 971 personnes n’ont pas été tirées une par une. L’enquête a visité 180 ménages et testé tous leurs membres. Les personnes qui partagent un logement partagent aussi l’exposition : leurs résultats sont <span class="term" data-t="cluster">groupés</span>. Les traiter comme indépendantes revient à prétendre avoir plus d’information qu’en réalité, et rend les <span class="term" data-t="ci">intervalles de confiance</span> trop étroits.',
+ expl_p3:'La solution est un <span class="term" data-t="ri">intercept aléatoire</span> pour chaque ménage : chaque ménage a son propre niveau de base, tiré d’une distribution commune, tandis que les effets du sexe, de l’âge et des autres facteurs sont communs à tous. C’est un <span class="term" data-t="mixed">modèle à effets mixtes</span>, le modèle derrière la figure 2. Dans notre réanalyse des données publiques, les niveaux de base des ménages varient avec un écart-type de 0,51 sur l’échelle log-odds (un <span class="term" data-t="icc">ICC</span> d’environ 0,07) : les intervalles ne s’élargissent donc que légèrement ici. Avec un regroupement plus fort, la différence est bien plus grande : essayez l’artefact 08.',
+ st_people:"personnes testées", st_hh:"ménages", st_or:"cote des hommes vs femmes", st_sd:"écart-type des ménages (log-odds, notre réanalyse)", gloss_head:"Tous les termes (glossaire)",
+ lang_intro:'Le Cameroun a deux langues officielles, le français et l’anglais : une page destinée à la communauté de l’étude devrait proposer les deux. Choisissez une langue : le sélecteur en haut et ces cartes font la même chose.',
+ ai_tr:"Traduction IA, pas encore relue", ai_tr2:"Traduction IA, pas encore relue",
+ lang_scope:"Traduit ici : les titres, les artefacts 01 à 03, le quiz (11) et les cartes mémoire (12). Les autres artefacts restent en anglais.",
+ va_title:"Pourquoi le modèle a besoin d’intercepts par ménage", va_h1:"1 · On vit en ménages", va_h2:"2 · À chaque ménage sa base", va_h3:"3 · Les effets sont communs",
+ va_s1:"971 personnes dans 180 ménages", va_s2:"Dispersion des bases : ET 0,51 (log-odds)", va_s3:"Hommes : cote × 1,6 dans chaque ménage",
+ va_pos:"IgG positif", va_neg:"négatif", va_avg:"ménage moyen", va_low:"cote plus faible", va_high:"cote plus élevée", va_women:"femmes", va_men:"hommes",
+ va_bottom:"Sans les ménages, les intervalles sont trop étroits : un peu ici, beaucoup si le regroupement est fort.",
+ va_note:"Les points du panneau 1 sont illustratifs, pas de vrais ménages.", dl_svg:"Télécharger SVG", dl_png:"Télécharger PNG",
+ q_intro:"Une question à la fois. Vos réponses sont enregistrées dans ce navigateur : vous pouvez revenir plus tard.",
+ q_check:"Vérifier", q_next:"Suivante →", q_prev:"← Retour", q_reset:"Recommencer", q_of:"Question {i} sur {n}", q_score:"Score : {s} sur {n}", q_right:"Correct.", q_wrong:"Pas tout à fait.", q_show:"Voir la réponse", q_drag:"Faites glisser les définitions de droite pour les aligner avec leur terme.", q_type:"Tapez votre réponse",
+ qt_mcq:"Choix multiple", qt_fill:"Texte à trous", qt_match:"Associations",
+ fc_prev:"← Précédente", fc_flip:"Retourner", fc_next:"Suivante →", fc_shuffle:"Mélanger", fc_csv:"Télécharger CSV (Anki, Quizlet)", fc_print:"Imprimer", fc_n:"Carte {i} sur {n}",
+ foot:'Page exemple pour le webinaire de l’UZH, session 2. Construite avec l’aide de l’IA et vérifiée par un humain ; le français et l’allemand sont des traductions IA pas encore relues par un locuteur natif. Données et article : Nwosu et al. (2021), <i>Nature Communications</i>, CC BY 4.0.'},
+de:{kicker:"Lehren auf Ihre Art · Beispielseite", tb_how:"Prompts & Prüfungen zeigen",
+ page_title:"Warum Haushalte zählen: logistische Regression mit geclusterten Daten",
+ page_sub:'Die Methode hinter Abbildung 2 von <a href="https://doi.org/10.1038/s41467-021-25946-0" target="_blank">Nwosu et al. (2021)</a>, einer SARS-CoV-2-Antikörperstudie mit 971 Personen in 180 Haushalten in Yaoundé, Kamerun.',
+ notice:'Jeder nummerierte Block unten ist ein <b>Artefakt</b>, das ein KI-Modell aus einem kurzen Prompt gebaut hat. Schalten Sie <b>Prompts &amp; Prüfungen zeigen</b> ein, um zu sehen, wie es erstellt und geprüft wurde.',
+
+ g1:"Verstehen", g1_sub:"Die Idee in Worten und Bildern", g2:"Erkunden", g2_sub:"Die Ergebnisse und die Daten dahinter", g3:"Ausprobieren", g3_sub:"Eingaben ändern, Code ausführen, Fragen stellen", g4:"Üben & teilen", g4_sub:"Testen Sie sich und nehmen Sie es mit", g5:"In anderen Tools erstellt", g5_sub:"Bild, Audio und Video, separat erstellt und dann eingefügt",
+ toc_a:"Teil A · Aus dem Hauptprompt", toc_b:"Teil B · In anderen Tools erstellt",
+ partA:"Teil A · Aus dem Hauptprompt gebaut", partA_sub:"Das Modell schreibt diese Teile direkt als Code in eine einzige HTML-Datei.",
+ partB:"Teil B · In anderen Tools erstellt, dann eingefügt", partB_sub:"Chat-Modelle können diese Dateien nicht selbst in die Seite einbauen. Erstellen Sie sie separat, prüfen Sie sie und lassen Sie sie dann vom Modell einfügen.",
+ a01:"Erklärung", a02:"Sprachumschalter", a03:"Animierte Grafik", a04:"Interaktives Diagramm", a05:"Datentabelle", a06:"Karte", a07:"Rechner", a08:"Simulation", a09:"Live-R-Code", a10:"KI-Tutor", a11:"Quiz", a12:"Lernkarten", a13:"Folien mit Export", a14:"QR-Code und Zitation", a15:"Bild", a16:"Audio", a17:"Video",
+ t_text:"Text", t_interactive:"Interaktiv", t_graphic:"Grafik", t_data:"Daten", t_code:"Live-Code", t_ai:"KI", t_learning:"Lernen", t_export:"Export", t_media:"Mediendatei",
+ expl_p1:'In der Studie in Yaoundé hatte jede Person entweder IgG-Antikörper oder nicht. Um zu untersuchen, welche Merkmale mit einem positiven Test einhergehen, nutzten die Autoren die <span class="term" data-t="logit">logistische Regression</span>, die die <span class="term" data-t="logodds">Log-Odds</span> eines Ja/Nein-Ergebnisses modelliert. Jeder Faktor erhält ein <span class="term" data-t="or">Odds Ratio</span>: Männer hatten zum Beispiel 1,6-mal so hohe <span class="term" data-t="odds">Odds</span>, positiv getestet zu werden, wie Frauen, bei sonst gleichen Variablen.',
+ expl_p2:'Die 971 Personen wurden aber nicht einzeln ausgewählt. Die Studie besuchte 180 Haushalte und testete alle Mitglieder. Wer zusammen wohnt, teilt auch die Exposition, deshalb sind die Ergebnisse <span class="term" data-t="cluster">geclustert</span>. Behandelt man sie als unabhängig, tut man so, als hätte man mehr Information, und die <span class="term" data-t="ci">Konfidenzintervalle</span> werden zu schmal.',
+ expl_p3:'Die Lösung ist ein <span class="term" data-t="ri">zufälliger Achsenabschnitt</span> für jeden Haushalt: Jeder Haushalt bekommt sein eigenes Grundniveau aus einer gemeinsamen Verteilung, während die Effekte von Geschlecht, Alter und den anderen Faktoren für alle gleich sind. Das ist ein <span class="term" data-t="mixed">gemischtes Modell</span>, das Modell hinter Abbildung 2. In unserer Neuanpassung der öffentlichen Daten streuen die Grundniveaus der Haushalte mit einer Standardabweichung von 0,51 auf der Log-Odds-Skala (ein <span class="term" data-t="icc">ICC</span> von etwa 0,07), daher werden die Intervalle hier nur leicht breiter. Bei stärkerer Clusterung ist der Unterschied viel größer: Probieren Sie Artefakt 08.',
+ st_people:"getestete Personen", st_hh:"Haushalte", st_or:"Odds Männer vs. Frauen", st_sd:"Haushalts-SD (Log-Odds, unsere Neuanpassung)", gloss_head:"Alle Begriffe (Glossar)",
+ lang_intro:'Kamerun hat zwei Amtssprachen, Französisch und Englisch. Eine Seite für die Studiengemeinschaft sollte beide anbieten. Wählen Sie eine Sprache: Der Umschalter oben und diese Karten tun dasselbe.',
+ ai_tr:"KI-Übersetzung, noch nicht geprüft", ai_tr2:"KI-Übersetzung, noch nicht geprüft",
+ lang_scope:"Übersetzt sind hier: Überschriften, Artefakte 01–03, das Quiz (11) und die Lernkarten (12). Die übrigen Artefakte bleiben auf Englisch.",
+ va_title:"Warum das Modell Haushalts-Achsenabschnitte braucht", va_h1:"1 · Menschen leben in Haushalten", va_h2:"2 · Jeder Haushalt, eigenes Niveau", va_h3:"3 · Effekte gelten für alle",
+ va_s1:"971 Personen in 180 Haushalten", va_s2:"Streuung der Niveaus: SD 0,51 (Log-Odds)", va_s3:"Männer: Odds × 1,6 in jedem Haushalt",
+ va_pos:"IgG-positiv", va_neg:"negativ", va_avg:"durchschnittlicher Haushalt", va_low:"niedrigere Odds", va_high:"höhere Odds", va_women:"Frauen", va_men:"Männer",
+ va_bottom:"Ohne Haushalte werden die Intervalle zu schmal: hier leicht, bei starker Clusterung deutlich.",
+ va_note:"Die Punkte in Feld 1 sind illustrativ, keine echten Haushalte.", dl_svg:"SVG herunterladen", dl_png:"PNG herunterladen",
+ q_intro:"Eine Frage nach der anderen. Ihre Antworten werden in diesem Browser gespeichert, Sie können später weitermachen.",
+ q_check:"Prüfen", q_next:"Weiter →", q_prev:"← Zurück", q_reset:"Neu beginnen", q_of:"Frage {i} von {n}", q_score:"Punkte bisher: {s} von {n}", q_right:"Richtig.", q_wrong:"Nicht ganz.", q_show:"Lösung zeigen", q_drag:"Ziehen Sie die Definitionen rechts so, dass jede neben ihrem Begriff steht.", q_type:"Ihre Antwort",
+ qt_mcq:"Multiple Choice", qt_fill:"Lückentext", qt_match:"Zuordnung",
+ fc_prev:"← Zurück", fc_flip:"Umdrehen", fc_next:"Weiter →", fc_shuffle:"Mischen", fc_csv:"CSV herunterladen (Anki, Quizlet)", fc_print:"Karten drucken", fc_n:"Karte {i} von {n}",
+ foot:'Beispielseite für das UZH-Webinar, Sitzung 2. Mit KI-Unterstützung erstellt und von einem Menschen geprüft; Französisch und Deutsch sind KI-Übersetzungen, die noch nicht von Muttersprachlern geprüft wurden. Daten und Artikel: Nwosu et al. (2021), <i>Nature Communications</i>, CC BY 4.0.'}
+};
+const GLOSS = {
+en:{logit:["Logistic regression","A model for a yes/no outcome. It predicts the log-odds of “yes” as a sum of effects of the predictors."],
+ logodds:["Log-odds","The logarithm of the odds. Logistic regression is linear on this scale, which is why effects add up."],
+ odds:["Odds","Probability of “yes” divided by probability of “no”. A 25% probability is odds of 1 to 3 (0.33)."],
+ or:["Odds ratio","How many times larger the odds are in one group than in the reference group. 1 means no difference."],
+ ref:["Reference category","The group each odds ratio is compared with, for example women for sex, or households of 3–5 people."],
+ intercept:["Intercept","The log-odds for someone in every reference category. You need it to turn odds ratios into probabilities; the paper does not report it."],
+ cluster:["Clustering","When observations come in groups (here, households) whose members resemble each other more than strangers do."],
+ ri:["Random intercept","A separate baseline for each cluster, assumed to come from a normal distribution. Its standard deviation measures how much clusters differ."],
+ icc:["ICC","Intraclass correlation: the share of variation that lies between clusters. 0 means no clustering; 1 means members of a cluster are identical."],
+ ci:["Confidence interval","A range of plausible values for an estimate. Ignoring clustering usually makes it too narrow."],
+ deff:["Design effect","How much clustering inflates the variance compared with a simple random sample. Roughly 1 + (m − 1) × ICC for clusters of size m."],
+ mixed:["Mixed-effects model","A model with fixed effects shared by everyone (like sex) and random effects that vary by cluster (like the household baseline)."]},
+fr:{logit:["Régression logistique","Un modèle pour un résultat oui/non. Il prédit le log-odds du « oui » comme une somme d’effets des facteurs."],
+ logodds:["Log-odds","Le logarithme de la cote. La régression logistique est linéaire sur cette échelle, c’est pourquoi les effets s’additionnent."],
+ odds:["Cote (odds)","Probabilité du « oui » divisée par la probabilité du « non ». Une probabilité de 25 % correspond à une cote de 1 contre 3 (0,33)."],
+ or:["Rapport de cotes","Combien de fois la cote est plus élevée dans un groupe que dans le groupe de référence. 1 signifie aucune différence."],
+ ref:["Catégorie de référence","Le groupe auquel chaque rapport de cotes est comparé, par exemple les femmes pour le sexe, ou les ménages de 3 à 5 personnes."],
+ intercept:["Intercept (constante)","Le log-odds d’une personne dans toutes les catégories de référence. Nécessaire pour passer des rapports de cotes aux probabilités ; l’article ne le donne pas."],
+ cluster:["Regroupement (clustering)","Quand les observations forment des groupes (ici, des ménages) dont les membres se ressemblent plus que des inconnus."],
+ ri:["Intercept aléatoire","Un niveau de base propre à chaque groupe, supposé suivre une loi normale. Son écart-type mesure à quel point les groupes diffèrent."],
+ icc:["ICC","Corrélation intraclasse : la part de la variation située entre les groupes. 0 = pas de regroupement ; 1 = membres d’un groupe identiques."],
+ ci:["Intervalle de confiance","Une plage de valeurs plausibles pour une estimation. Ignorer le regroupement la rend en général trop étroite."],
+ deff:["Effet de plan","De combien le regroupement augmente la variance par rapport à un échantillon aléatoire simple. Environ 1 + (m − 1) × ICC pour des groupes de taille m."],
+ mixed:["Modèle à effets mixtes","Un modèle avec des effets fixes communs à tous (comme le sexe) et des effets aléatoires qui varient selon le groupe (comme la base du ménage)."]},
+de:{logit:["Logistische Regression","Ein Modell für ein Ja/Nein-Ergebnis. Es sagt die Log-Odds für „Ja“ als Summe der Effekte der Faktoren vorher."],
+ logodds:["Log-Odds","Der Logarithmus der Odds. Die logistische Regression ist auf dieser Skala linear, deshalb addieren sich die Effekte."],
+ odds:["Odds (Chance)","Wahrscheinlichkeit für „Ja“ geteilt durch die für „Nein“. 25 % Wahrscheinlichkeit entsprechen Odds von 1 zu 3 (0,33)."],
+ or:["Odds Ratio","Wie viel Mal höher die Odds in einer Gruppe sind als in der Referenzgruppe. 1 bedeutet kein Unterschied."],
+ ref:["Referenzkategorie","Die Gruppe, mit der jedes Odds Ratio verglichen wird, z. B. Frauen beim Geschlecht oder Haushalte mit 3–5 Personen."],
+ intercept:["Achsenabschnitt (Intercept)","Die Log-Odds einer Person in allen Referenzkategorien. Nötig, um Odds Ratios in Wahrscheinlichkeiten umzurechnen; der Artikel nennt ihn nicht."],
+ cluster:["Clusterung","Wenn Beobachtungen in Gruppen vorliegen (hier Haushalte), deren Mitglieder sich ähnlicher sind als Fremde."],
+ ri:["Zufälliger Achsenabschnitt","Ein eigenes Grundniveau für jedes Cluster, angenommen normalverteilt. Seine Standardabweichung misst, wie stark sich Cluster unterscheiden."],
+ icc:["ICC","Intraklassenkorrelation: der Anteil der Variation zwischen den Clustern. 0 = keine Clusterung; 1 = Mitglieder eines Clusters sind identisch."],
+ ci:["Konfidenzintervall","Ein Bereich plausibler Werte für eine Schätzung. Wer Clusterung ignoriert, erhält meist ein zu schmales Intervall."],
+ deff:["Designeffekt","Um wie viel Clusterung die Varianz gegenüber einer einfachen Zufallsstichprobe erhöht. Etwa 1 + (m − 1) × ICC für Cluster der Größe m."],
+ mixed:["Gemischtes Modell","Ein Modell mit festen Effekten für alle (wie Geschlecht) und zufälligen Effekten, die je Cluster variieren (wie das Haushaltsniveau)."]}
+};
+const QUIZ = {
+en:[
+ {id:"q1",type:"mcq",q:"Figure 2 shows an odds ratio of 1.6 for men. What does that mean?",o:["Men were 1.6 times as likely to be infected","Men's odds of testing IgG-positive were 1.6 times women's, with the other variables held fixed","60% of men tested positive","Being male caused a 60% higher risk"],a:1,e:"An odds ratio compares odds, not probabilities, and it describes an association in this sample, not a cause. Testing positive is also not the same as being infected."},
+ {id:"q2",type:"mcq",q:"Why does the model include a random intercept for each household?",o:["To adjust for household size","Because people in the same household share exposure, so their results are not independent","To make the odds ratios larger","Because the paper had missing data"],a:1,e:"Household size is a separate fixed effect. The random intercept handles the fact that the survey sampled whole households."},
+ {id:"q3",type:"fill",q:"If you ignore household clustering, confidence intervals are usually too ____.",accept:["narrow","small","tight","short"],e:"Clustered people carry less independent information than the raw count suggests, so naive intervals are too narrow."},
+ {id:"q4",type:"match",q:"Match each term with its meaning.",keys:["or","ri","ref","intercept"],e:"These four ideas are all you need to read Figure 2 and to turn it into a probability."},
+ {id:"q5",type:"mcq",q:"Why can't you compute a person's predicted probability from Figure 2 alone?",o:["The odds ratios are on the wrong scale","The paper does not report the intercept","Probabilities can't come from logistic regression","The confidence intervals are too wide"],a:1,e:"Odds ratios tell you how odds change relative to the reference group. Without the intercept (the baseline log-odds), you can't get an absolute probability."},
+ {id:"q6",type:"mcq",q:"In our refit, the household random-intercept SD is 0.51 (ICC ≈ 0.07). What happens to the interval widths when households are included?",o:["They roughly double","They widen slightly (about 5% for most terms)","They become narrower","Nothing at all"],a:1,e:"With modest clustering and about 5 people per household, the correction is small. Artifact 08 shows how much bigger it gets with strong clustering."}],
+fr:[
+ {id:"q1",type:"mcq",q:"La figure 2 montre un rapport de cotes de 1,6 pour les hommes. Qu’est-ce que cela signifie ?",o:["Les hommes avaient 1,6 fois plus de chances d’être infectés","La cote d’un test IgG positif était 1,6 fois plus élevée chez les hommes que chez les femmes, à autres variables égales","60 % des hommes étaient positifs","Être un homme causait un risque 60 % plus élevé"],a:1,e:"Un rapport de cotes compare des cotes, pas des probabilités, et décrit une association dans cet échantillon, pas une cause. Un test positif n’est pas non plus une infection."},
+ {id:"q2",type:"mcq",q:"Pourquoi le modèle inclut-il un intercept aléatoire par ménage ?",o:["Pour tenir compte de la taille du ménage","Parce que les membres d’un même ménage partagent l’exposition : leurs résultats ne sont pas indépendants","Pour augmenter les rapports de cotes","Parce que l’article avait des données manquantes"],a:1,e:"La taille du ménage est un effet fixe à part. L’intercept aléatoire tient compte du fait que l’enquête a tiré des ménages entiers."},
+ {id:"q3",type:"fill",q:"Si l’on ignore le regroupement par ménage, les intervalles de confiance sont en général trop ____.",accept:["étroits","etroits","étroit","etroit","étroites","etroites"],e:"Des personnes groupées apportent moins d’information indépendante que leur nombre ne le suggère : les intervalles naïfs sont trop étroits."},
+ {id:"q4",type:"match",q:"Associez chaque terme à sa définition.",keys:["or","ri","ref","intercept"],e:"Ces quatre notions suffisent pour lire la figure 2 et la transformer en probabilité."},
+ {id:"q5",type:"mcq",q:"Pourquoi ne peut-on pas calculer la probabilité prédite d’une personne à partir de la seule figure 2 ?",o:["Les rapports de cotes sont sur la mauvaise échelle","L’article ne donne pas l’intercept","La régression logistique ne donne pas de probabilités","Les intervalles sont trop larges"],a:1,e:"Les rapports de cotes indiquent comment la cote change par rapport au groupe de référence. Sans l’intercept (le log-odds de base), pas de probabilité absolue."},
+ {id:"q6",type:"mcq",q:"Dans notre réanalyse, l’écart-type des intercepts de ménage est 0,51 (ICC ≈ 0,07). Que deviennent les intervalles quand on inclut les ménages ?",o:["Ils doublent environ","Ils s’élargissent légèrement (environ 5 % pour la plupart des termes)","Ils se rétrécissent","Rien ne change"],a:1,e:"Avec un regroupement modeste et environ 5 personnes par ménage, la correction est faible. L’artefact 08 montre qu’elle grandit beaucoup avec un regroupement fort."}],
+de:[
+ {id:"q1",type:"mcq",q:"Abbildung 2 zeigt ein Odds Ratio von 1,6 für Männer. Was bedeutet das?",o:["Männer waren 1,6-mal so wahrscheinlich infiziert","Die Odds eines positiven IgG-Tests waren bei Männern 1,6-mal so hoch wie bei Frauen, bei sonst gleichen Variablen","60 % der Männer waren positiv","Männlich zu sein verursachte ein um 60 % höheres Risiko"],a:1,e:"Ein Odds Ratio vergleicht Odds, keine Wahrscheinlichkeiten, und beschreibt einen Zusammenhang in dieser Stichprobe, keine Ursache. Ein positiver Test ist auch nicht dasselbe wie eine Infektion."},
+ {id:"q2",type:"mcq",q:"Warum enthält das Modell einen zufälligen Achsenabschnitt pro Haushalt?",o:["Um die Haushaltsgröße zu berücksichtigen","Weil Mitglieder eines Haushalts die Exposition teilen und ihre Ergebnisse daher nicht unabhängig sind","Um die Odds Ratios zu vergrößern","Weil im Artikel Daten fehlten"],a:1,e:"Die Haushaltsgröße ist ein eigener fester Effekt. Der zufällige Achsenabschnitt berücksichtigt, dass ganze Haushalte gezogen wurden."},
+ {id:"q3",type:"fill",q:"Ignoriert man die Clusterung in Haushalten, sind Konfidenzintervalle meist zu ____.",accept:["schmal","eng","klein","schmall"],e:"Geclusterte Personen liefern weniger unabhängige Information, als ihre Zahl vermuten lässt, daher sind naive Intervalle zu schmal."},
+ {id:"q4",type:"match",q:"Ordnen Sie jedem Begriff seine Bedeutung zu.",keys:["or","ri","ref","intercept"],e:"Mit diesen vier Begriffen können Sie Abbildung 2 lesen und in eine Wahrscheinlichkeit umrechnen."},
+ {id:"q5",type:"mcq",q:"Warum lässt sich aus Abbildung 2 allein keine vorhergesagte Wahrscheinlichkeit berechnen?",o:["Die Odds Ratios sind auf der falschen Skala","Der Artikel nennt den Achsenabschnitt nicht","Logistische Regression liefert keine Wahrscheinlichkeiten","Die Intervalle sind zu breit"],a:1,e:"Odds Ratios zeigen, wie sich die Odds relativ zur Referenzgruppe ändern. Ohne den Achsenabschnitt (die Basis-Log-Odds) gibt es keine absolute Wahrscheinlichkeit."},
+ {id:"q6",type:"mcq",q:"In unserer Neuanpassung beträgt die SD der Haushalts-Achsenabschnitte 0,51 (ICC ≈ 0,07). Was passiert mit den Intervallbreiten, wenn Haushalte berücksichtigt werden?",o:["Sie verdoppeln sich etwa","Sie werden leicht breiter (bei den meisten Termen etwa 5 %)","Sie werden schmaler","Gar nichts"],a:1,e:"Bei mäßiger Clusterung und etwa 5 Personen pro Haushalt ist die Korrektur klein. Artefakt 08 zeigt, wie viel größer sie bei starker Clusterung wird."}]
+};
+
+/* ============ PROMPTS & CHECKS (what a student would write, and what we checked) ============ */
+const HOW = {
+a01:{p:`I want to teach logistic regression with household random intercepts (the method behind Figure 2) to master's students in epidemiology. I've attached the paper; use it as your main source.
+Make me a single web page, as one index.html file I can download. Don't try to deploy or host it.
+Start with a short plain-language explanation of the method, with hover definitions for technical terms.
+Then add the sections below, each clearly numbered.
+At the end, list anything you were unsure about or that didn't come from my sources.`,
+ c:["Every number traced to the paper (1.6, 971, 180) or to our refit (0.51, ICC ≈ 0.07), and labelled as such.","Read for overclaiming: “odds of testing positive”, not “risk of infection”; association, not cause.","Each glossary definition read against how this paper uses the term."]},
+a02:{p:`- A language switcher at the top, with flags, for English, French and German.`,
+ c:["Switched to each language and checked every translated block changes.","Measured every label in the diagram in all three languages: none overflows its panel.","Labelled the translations as unreviewed."],
+ todo:["Have a native French and a native German speaker read the translations."]},
+a03:{p:`- A simple animated diagram (SVG) that shows the key idea, with buttons to download it as SVG and PNG.`,
+ c:["Compared each label with the explanation and the refit numbers.","Generated the PNG (2400 × 1200) and checked it renders.","Added a note that the household dots are illustrative."]},
+a04:{p:`- An interactive chart of the Figure 2 odds ratios, where readers can switch between the model with household random intercepts and the same model without them. Here is the model output: [PASTED R OUTPUT]`,
+ c:["Compared the plotted values with R output for both models (the live R box in 09 reproduces them).","Compared the three paper values (diamonds) with the Results section text.","Checked the x-axis is a log scale with 1 marked as “no difference”."]},
+a05:{p:`- A searchable, sortable table of the attached data file, with a download button.`,
+ c:["Row count matches the paper (971).","Filtered to IgG-positive: 302 rows, matching the paper.","Checked household coordinates are not among the columns."],
+ todo:["Download the CSV and open it in Excel or R."]},
+a06:{p:`- A map of the nine neighbourhoods (boundaries attached as GeoJSON), coloured by the share of people who tested IgG-positive.`,
+ c:["Compared each neighbourhood percentage with the crude column of Table 2: all nine match.","Checked that no household locations appear anywhere on the map.","Checked the colour legend runs the right way."]},
+a07:{p:`- A calculator where readers enter a person's characteristics and get a predicted probability of being IgG-positive from the model. Here are the coefficients, including the intercept: [PASTED]`,
+ c:["Set every input to the reference groups: the result equals the intercept's probability (14%).","Checked two other profiles against R's predict(): 44.5% and 18.9% in R, 45% and 19% on the page.","Added a caveat that this is not a personal risk score."]},
+a08:{p:`- A simulation with sliders that shows how often a standard 95% confidence interval contains the truth when you ignore household clustering.`,
+ c:["With the ICC at 0, naive intervals contain the truth 94–95% of the time, as they should.","The simulated design effect tracks the formula 1 + (m − 1) × ICC (for example 2.9–3.2 against 3.1).","Pushed both sliders to their extremes: nothing breaks."]},
+a09:{p:`- A box where readers can edit and run R code in the browser (webR) on the attached data, with starter examples: the model without households, the model with household random intercepts (lme4), and a plot of how clustered the households are.`,
+ c:["Ran all three examples in the page: the lme4 output matches R on a laptop exactly (OR 1.62 for men, household SD 0.512).","Typed a deliberate error: the message appears without freezing the page.","Timed the lme4 example (about 30 seconds including the download), then added the waiting-time note."]},
+a10:{p:`- An AI tutor chat. Readers paste an OpenAI, Anthropic or OpenRouter API key, pick a model, and ask questions. It should be able to search the paper, run SQL on the data and run R, and show every search and query it makes.`,
+ c:["Tested the whole tool loop with a stand-in model: paper search, SQL and R results all reach the model and appear on the page, and follow-up questions work.","Checked the SQL results against Table 2 (154 of 549 women, 148 of 422 men).","Checked that all three providers accept requests from a web page, and that the model list loads."],
+ todo:["With a real key: ask questions you know the answers to and check that the quoted passages exist in the paper.","Ask something the paper doesn't cover: the tutor should say so.","Re-run the tutor's SQL and R yourself before trusting a number."]},
+a11:{p:`- A quiz with a mix of question types (multiple choice, matching, fill in the blank), one question at a time, saving progress in the browser.`,
+ c:["Checked every answer key against the paper and the refit.","Checked that no question has two defensible answers.","Reloaded the page mid-quiz: progress is kept. Tried “Start over” and dragging in the matching question."],
+ todo:["Try the matching question on a phone (touch dragging)."]},
+a12:{p:`- Flashcards of the key terms, with a button to download them as a CSV for Anki or Quizlet.`,
+ c:["Checked the CSV text: accents intact (French and German), one card per row, quotes escaped."],
+ todo:["Import the CSV into Anki or Quizlet once."]},
+a13:{p:`- A short slide deck (5–6 slides) summarising the method, with buttons to export it as PDF and PowerPoint.`,
+ c:["Read every slide for numbers against the paper and the refit.","Generated the .pptx and opened it in LibreOffice: six editable slides."],
+ todo:["Open the .pptx in PowerPoint, and try Save as PDF in your browser."]},
+a14:{p:`- A QR code linking to this page (and one for the paper), plus a "cite this paper" box.`,
+ c:["Checked the encoded web address shown under the code.","Compared the citation with PubMed (authors, volume, article number)."],
+ todo:["Scan both codes with a phone."]},
+a15:{p:`(Separate tool: ChatGPT or Gemini image generation. Claude can't make images.)
+"Make a clean, flat illustration for a teaching page about household clustering in a survey: several homes, each with a few people. No text in the image."
+
+Then, in the main chat:
+- Add the attached image near the top, with alt text.`,
+ c:["We used a real photo of the survey team instead, with credit.","For a generated image: check for invented text, wrong details and anything that misrepresents the study.","Alt text read and corrected."]},
+a16:{p:`(Separate tool: NotebookLM Audio Overview, or a text-to-speech tool reading a script you've checked.)
+NotebookLM: upload the paper, choose Audio Overview → Customize: "Focus only on why the model needs household random intercepts, for master's students. Keep it short."
+
+Then, in the main chat:
+- Add an audio player for the attached file, with the transcript underneath.`,
+ c:["Wrote and checked the script first, then generated the audio from it with a text-to-speech voice (macOS), so the transcript matches word for word."],
+ todo:["Listen to all of it, including how “Yaoundé” is pronounced."]},
+a17:{p:`(Separate tool: NotebookLM Video Overview, or a screen recording of you walking through the page.)
+For a big file, upload to YouTube as unlisted, then in the main chat:
+- Embed this YouTube video: [LINK].`,
+ c:["Here the video is the slides from artifact 13, each read by a text-to-speech voice from a checked script (1 min 44 s, 1.3 MB: small enough to sit next to the page).","Each narration clip is joined to its own slide, so sound and slides can't drift apart."],
+ todo:["Watch all of it before sharing."]}
+};
+
+const TAGMAP = {text:"t_text",interactive:"t_interactive",graphic:"t_graphic",data:"t_data",code:"t_code",ai:"t_ai",learning:"t_learning",export:"t_export",media:"t_media"};
+let LANG = "en";
+const t = (k, vars) => { let s = (T[LANG] && T[LANG][k]) ?? T.en[k] ?? k; if (vars) for (const [a,b] of Object.entries(vars)) s = s.replace("{"+a+"}", b); return s; };
+const fmt = (x, d=1) => { const s = x.toFixed(d); return LANG === "en" ? s : s.replace(".", ","); };
+const fmtEN = (x, d=1) => x.toFixed(d);
+
+/* ============ BUILD STATIC BITS ============ */
+const libs = sec => { const l = (sec.dataset.tags || "").split(",").filter(x => x.startsWith("lib:")).map(x => x.slice(4)); return l.length ? `<h4>Libraries used</h4><p style="margin:.2rem 0 .6rem">${l.join(", ")}</p>` : ""; };
+function buildHow(){
+  document.querySelectorAll("section.art").forEach(sec => {
+    const h = HOW[sec.id]; if (!h) return;
+    const d = document.createElement("details"); d.className = "how";
+    d.innerHTML = `<summary>How this was built</summary><div class="hbody">${libs(sec)}<h4>Prompt segment</h4><pre></pre><h4>Checks we ran</h4><ul>${h.c.map(x=>`<li>${x}</li>`).join("")}</ul>${h.todo ? `<h4>Still to check before sharing</h4><ul>${h.todo.map(x=>`<li>${x}</li>`).join("")}</ul>` : ""}</div>`;
+    d.querySelector("pre").textContent = h.p;
+    sec.appendChild(d);
+  });
+}
+const GROUPS = {g1:["a01","a02","a03"], g2:["a04","a05","a06"], g3:["a07","a08","a09","a10"], g4:["a11","a12","a13","a14"], g5:["a15","a16","a17"]};
+function buildTags(){}
+function buildToc(){
+  $("toc").innerHTML = Object.entries(GROUPS).map(([g, ids]) => `<div class="tg ${g}"><b>${t(g)}</b>${ids.map(id => `<a href="#${id}"><span class="n">${id.slice(1)}</span>${t(id)}</a>`).join("")}</div>`).join("");
+}
+$("howToggle").onclick = () => { const on = $("howToggle").getAttribute("aria-pressed") !== "true";
+  $("howToggle").setAttribute("aria-pressed", on); document.querySelectorAll("details.how").forEach(d => d.open = on); };
+
+/* ============ LANGUAGE ============ */
+function applyLang(l){
+  LANG = l; document.documentElement.lang = l;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
+  try { localStorage.setItem("tyw_lang", l); } catch(e){}
+  buildTags(); buildToc(); renderGloss(); bindTerms(); renderQuiz(); renderCards();
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => applyLang(b.dataset.lang));
+
+/* ============ GLOSSARY TOOLTIPS ============ */
+const tip = $("tip");
+function showTip(el){ const g = GLOSS[LANG][el.dataset.t]; if (!g) return; tip.innerHTML = `<b>${g[0]}</b><br>${g[1]}`; tip.hidden = false;
+  const r = el.getBoundingClientRect(); const w = Math.min(320, window.innerWidth - 24);
+  tip.style.left = Math.max(12, Math.min(window.scrollX + r.left, window.scrollX + window.innerWidth - w - 12)) + "px";
+  tip.style.top = (window.scrollY + r.bottom + 8) + "px"; }
+function bindTerms(){ document.querySelectorAll(".term").forEach(el => { el.tabIndex = 0;
+  el.onmouseenter = el.onfocus = () => showTip(el); el.onmouseleave = el.onblur = () => tip.hidden = true;
+  el.onclick = e => { e.stopPropagation(); tip.hidden ? showTip(el) : tip.hidden = true; }; }); }
+document.addEventListener("click", () => tip.hidden = true);
+function renderGloss(){ $("gloss").innerHTML = Object.values(GLOSS[LANG]).map(g => `<div><b>${g[0]}</b>${g[1]}</div>`).join(""); }
+
+/* ============ HELPERS ============ */
+function download(name, blob){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 800); }
+function parseCSV(text){ const rows = []; let row = [], f = "", q = false;
+  for (let i=0;i<text.length;i++){ const c = text[i];
+    if (q){ if (c === '"'){ if (text[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ","){ row.push(f); f = ""; }
+    else if (c === "\n"){ row.push(f); rows.push(row); row = []; f = ""; } else if (c !== "\r") f += c; }
+  if (f.length || row.length){ row.push(f); rows.push(row); }
+  const head = rows.shift(); return rows.filter(r => r.length === head.length).map(r => Object.fromEntries(head.map((h,i)=>[h, r[i]]))); }
+const DATA = parseCSV(CSV);
+const libMissing = (el, name) => { el.innerHTML = `<p class="muted small">The ${name} library didn't load. Open this page from a web address or a downloaded file in a normal browser (not inside a chat preview), and check your internet connection.</p>`; };
+
+/* ============ 03 VISUAL EXPLAINER ============ */
+(function buildVexp(){
+  const NS = "http://www.w3.org/2000/svg"; const mk = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+  const hh = [[1,0,0,1,0],[0,0,0,0],[1,1,1,0,0,1],[0,1,0],[0,0,0,0,0,0,1],[1,0,1,1]];
+  const g = $("hhs");
+  hh.forEach((m, i) => { const x = 62 + (i%2)*172, y = 178 + Math.floor(i/2)*96;
+    g.appendChild(mk("rect", {x, y, width:150, height:80, rx:10, fill:"#fff", stroke:"#bcccdc", "stroke-width":2}));
+    g.appendChild(mk("path", {d:`M${x+12} ${y+22} l14 -12 l14 12`, fill:"none", stroke:"#bcccdc", "stroke-width":2}));
+    m.forEach((p, k) => g.appendChild(mk("circle", {cx: x + 22 + (k%4)*32, cy: y + 42 + Math.floor(k/4)*24 - (m.length>4?6:0), r:9, fill: p ? "#0b6e99" : "#fff", stroke: p ? "#0b6e99" : "#9aa5b1", "stroke-width":2}))); });
+  const b = $("bases"); const offs = [-95,-48,-14,22,58,104];
+  offs.forEach((o, i) => { const y = 196 + i*36;
+    const c = mk("circle", {cx:600, cy:y, r:11, fill:"#0b6e99", "fill-opacity":0.85});
+    const an = mk("animate", {attributeName:"cx", values:`600;600;${600+o};${600+o};600`, keyTimes:"0;0.15;0.45;0.85;1", dur:"6s", repeatCount:"indefinite"});
+    c.appendChild(an); b.appendChild(c);
+    const ln = mk("line", {x1:600, y1:y, x2:600, y2:y, stroke:"#0b6e99", "stroke-width":2, "stroke-opacity":0.35});
+    const an2 = mk("animate", {attributeName:"x2", values:`600;600;${600+o};${600+o};600`, keyTimes:"0;0.15;0.45;0.85;1", dur:"6s", repeatCount:"indefinite"});
+    ln.appendChild(an2); b.insertBefore(ln, b.firstChild); });
+  const s = $("shared"); const base = [858, 930, 884, 900];
+  base.forEach((x0, i) => { const y = 206 + i*62, dx = 74;
+    s.appendChild(mk("line", {x1:822, y1:y, x2:1138, y2:y, stroke:"#e4e7eb", "stroke-width":2}));
+    s.appendChild(mk("circle", {cx:x0, cy:y, r:11, fill:"#fff", stroke:"#0b6e99", "stroke-width":2.5}));
+    const arrow = mk("path", {d:`M${x0+14} ${y} H${x0+dx-16}`, stroke:"#102a43", "stroke-width":2, "marker-end":"url(#ah)"});
+    s.appendChild(arrow);
+    const m = mk("circle", {cx:x0+dx, cy:y, r:11, fill:"#0b6e99"});
+    m.appendChild(mk("animate", {attributeName:"r", values:"11;14;11", dur:"2s", begin:`${i*0.25}s`, repeatCount:"indefinite"})); s.appendChild(m);
+    const tx = mk("text", {x:x0+dx/2, y:y-16, "text-anchor":"middle", "font-size":13, fill:"#52606d"}); tx.textContent = "× 1.6"; s.appendChild(tx); });
+  const defs = mk("defs", {}); const mkr = mk("marker", {id:"ah", markerWidth:8, markerHeight:8, refX:6, refY:4, orient:"auto"});
+  mkr.appendChild(mk("path", {d:"M0 0L8 4L0 8z", fill:"#102a43"})); defs.appendChild(mkr); $("vexp").insertBefore(defs, $("vexp").firstChild);
+})();
+const svgString = () => new XMLSerializer().serializeToString($("vexp"));
+$("dlSvg").onclick = () => download(`households_explainer_${LANG}.svg`, new Blob([svgString()], {type:"image/svg+xml"}));
+$("dlPng").onclick = () => { const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); c.width = 2400; c.height = 1200;
+  c.getContext("2d").drawImage(img, 0, 0, 2400, 1200); c.toBlob(b => download(`households_explainer_${LANG}.png`, b)); };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgString()); };
+
+/* ============ 04 FOREST CHART ============ */
+const LABELS = {"sexMale":"Male (vs female)","age_grp15-29":"Age 15–29 (vs 5–14)","age_grp30-44":"Age 30–44","age_grp45-64":"Age 45–64","age_grp65+":"Age 65+",
+ "bmi_grp<18.5":"BMI < 18.5 (vs 18.5–24.9)","bmi_grp25-29.9":"BMI 25–29.9","bmi_grp30+":"BMI 30+","hh_grp1-2":"Household 1–2 people (vs 3–5)","hh_grp6+":"Household 6+ people",
+ "eduNo formal instruction":"No formal education (vs secondary)","eduPrimary":"Primary education","eduUniversity":"University education",
+ "contact_caseYes":"Contact with a case: yes (vs no)","contact_caseDon't know":"Contact with a case: don't know","contact_travYes":"Contact with a traveller: yes (vs no)","contact_travDon't know":"Contact with a traveller: don't know"};
+const PAPER_OR = {"sexMale":[1.6,1.2,2.2],"hh_grp6+":[1.6,1.1,2.4],"bmi_grp30+":[1.8,1.1,2.8]};
+let FM = "both";
+function drawForest(){
+  if (!window.Plotly) return libMissing($("forest"), "Plotly");
+  const terms = RM.names.filter(n => n !== "(Intercept)").reverse();
+  const y = terms.map(n => LABELS[n] || n);
+  const mmSE = terms.map(n => Math.sqrt(RM.vcov[RM.names.indexOf(n)][RM.names.indexOf(n)]));
+  const tr = [];
+  const yi = terms.map((_,i)=>i); const OFF = {mm:0.18, glm:-0.18};
+  const mkTrace = (name, b, se, color, off) => ({type:"scatter", mode:"markers", name, x:b.map(Math.exp), y: yi.map(i => i + (FM === "both" ? OFF[off] : 0)), text:y, marker:{color, size:9},
+    error_x:{type:"data", symmetric:false, array:b.map((v,i)=>Math.exp(v+1.96*se[i])-Math.exp(v)), arrayminus:b.map((v,i)=>Math.exp(v)-Math.exp(v-1.96*se[i])), color, thickness:2, width:4},
+    customdata:b.map((v,i)=>[Math.exp(v-1.96*se[i]).toFixed(2), Math.exp(v+1.96*se[i]).toFixed(2), (Math.exp(v+1.96*se[i])/Math.exp(v-1.96*se[i])).toFixed(2)]),
+    hovertemplate:`<b>%{text}</b><br>${name}: OR %{x:.2f} (95% CI %{customdata[0]}–%{customdata[1]})<extra></extra>`});
+  if (FM !== "glm") tr.push(mkTrace("With household intercepts", terms.map(n=>RM.coef[n]), mmSE, "#0b6e99", "mm"));
+  if (FM !== "mm") tr.push(mkTrace("Ignoring households", terms.map(n=>RM.glm_coef[n]), terms.map(n=>RM.glm_se[n]), "#d9822b", "glm"));
+  if ($("fPaper").checked){ const pk = terms.filter(n => PAPER_OR[n]);
+    tr.push({type:"scatter", mode:"markers", name:"Paper (text)", x:pk.map(n=>PAPER_OR[n][0]), y:pk.map(n=>terms.indexOf(n)), text:pk.map(n=>LABELS[n]), marker:{symbol:"diamond-open", size:15, color:"#102a43", line:{width:2}},
+      customdata:pk.map(n=>PAPER_OR[n]), hovertemplate:"<b>%{text}</b><br>Paper: OR %{customdata[0]} (%{customdata[1]}–%{customdata[2]})<extra></extra>"}); }
+  Plotly.react("forest", tr, {height: 620, margin:{l:10,r:20,t:10,b:60}, font:{family:"Inter, system-ui, sans-serif", size:13, color:"#1f2933"},
+    paper_bgcolor:"#fff", plot_bgcolor:"#fff", 
+    xaxis:{type:"log", title:{text:"Odds ratio (log scale)"}, range:[Math.log10(0.04), Math.log10(6)], gridcolor:"#eef1f4", tickvals:[0.05,0.1,0.25,0.5,1,2,4], zeroline:false},
+    yaxis:{automargin:true, tickvals:yi, ticktext:y, range:[-0.6, terms.length-0.4], gridcolor:"#f5f7fa", zeroline:false}, legend:{orientation:"h", y:-0.12},
+    shapes:[{type:"line", x0:1, x1:1, yref:"paper", y0:0, y1:1, line:{color:"#52606d", dash:"dot", width:1.5}}]}, {displayModeBar:false, responsive:true});
+  const r = terms.map(n => Math.sqrt(RM.vcov[RM.names.indexOf(n)][RM.names.indexOf(n)]) / RM.glm_se[n]);
+  r.sort((a,b)=>a-b);
+  $("fNote").textContent = `Standard errors with household intercepts are ${fmtEN((r[Math.floor(r.length/2)]-1)*100,0)}% larger than without them for the median term (range ${fmtEN((r[0]-1)*100,0)}–${fmtEN((r[r.length-1]-1)*100,0)}%). Hover over a point for exact values.`;
+}
+document.querySelectorAll("#fSeg button").forEach(b => b.onclick = () => { FM = b.dataset.m; document.querySelectorAll("#fSeg button").forEach(x => x.setAttribute("aria-pressed", x===b)); drawForest(); });
+$("fPaper").onchange = drawForest;
+
+/* ============ 05 DATA TABLE ============ */
+let TABLE = null;
+(function buildTable(){
+  if (!window.Tabulator) return libMissing($("table"), "Tabulator");
+  const cols = ["participant_id","household_id","neighbourhood","sex","age_years","igg_result","igm_result","education","n_household_aged_15plus","n_household_under15","contact_covid_case_since_mar2020"];
+  const rows = DATA.map(r => { const o = {}; cols.forEach(c => o[c] = (c==="age_years"||c.startsWith("n_household")) ? (r[c]===""?null:+r[c]) : r[c]); return o; });
+  const title = {participant_id:"Participant", household_id:"Household", neighbourhood:"Neighbourhood", sex:"Sex", age_years:"Age", igg_result:"IgG", igm_result:"IgM", education:"Education", n_household_aged_15plus:"Household 15+", n_household_under15:"Household <15", contact_covid_case_since_mar2020:"Contact with case"};
+  TABLE = new Tabulator("#table", {data:rows, layout:"fitDataStretch", pagination:true, paginationSize:10, height:"auto",
+    columns: cols.map(c => ({title:title[c], field:c, headerFilter:"input", headerFilterPlaceholder:"filter", sorter: (c==="age_years"||c.startsWith("n_household")) ? "number" : "string"}))});
+  const upd = () => $("tCount").textContent = `${TABLE.getDataCount("active")} of ${rows.length} rows`;
+  TABLE.on("dataFiltered", () => setTimeout(upd, 0)); TABLE.on("tableBuilt", upd);
+  $("tDl").onclick = () => TABLE.download("csv", "yaounde_survey_filtered.csv", {bom:true}, "active");
+  $("tClear").onclick = () => TABLE.clearHeaderFilter();
+})();
+
+/* ============ 06 MAP ============ */
+(function buildMap(){
+  if (!window.L) return libMissing($("map"), "Leaflet");
+  const map = L.map("map", {scrollWheelZoom:false}).setView([3.882, 11.498], 14);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:18, attribution:"© OpenStreetMap contributors"}).addTo(map);
+  const by = Object.fromEntries(NEIGH.map(n => [n.neighbourhood, n]));
+  const col = p => p >= 34 ? "#08519c" : p >= 31 ? "#3182bd" : p >= 28 ? "#6baed6" : p >= 25 ? "#9ecae1" : "#c6dbef";
+  const layer = L.geoJSON(GEO, {style: f => ({color:"#102a43", weight:1.5, fillColor: col(by[f.properties.neighbourhood].pct), fillOpacity:0.72}),
+    onEachFeature: (f, l) => { const n = by[f.properties.neighbourhood];
+      l.bindTooltip(`${n.neighbourhood}: ${n.pct}%`, {sticky:true});
+      l.bindPopup(`<b>${n.neighbourhood}</b><br>${n.positive} of ${n.n} people IgG-positive (${n.pct}%)<br>${n.households} households; ${n.hh_any_pos} with at least one positive member`); }}).addTo(map);
+  map.fitBounds(layer.getBounds(), {padding:[10,10]});
+  const lg = L.control({position:"bottomright"}); lg.onAdd = () => { const d = L.DomUtil.create("div", "legend");
+    d.innerHTML = "<b>IgG-positive</b><br>" + [["≥ 34%","#08519c"],["31–34%","#3182bd"],["28–31%","#6baed6"],["25–28%","#9ecae1"],["< 25%","#c6dbef"]].map(([l,c])=>`<i style="background:${c}"></i>${l}`).join("<br>"); return d; };
+  lg.addTo(map);
+})();
+
+/* ============ 07 CALCULATOR ============ */
+const expit = z => 1/(1+Math.exp(-z));
+const bmiGroup = b => b < 18.5 ? "<18.5" : b < 25 ? "18.5-24.9" : b < 30 ? "25-29.9" : "30+";
+const hhGroup = n => n <= 2 ? "1-2" : n <= 5 ? "3-5" : "6+";
+function updateCalc(){
+  const v = id => $(id).value; const h = +v("c_h"), w = +v("c_w"); const bmi = w / Math.pow(h/100, 2);
+  const bg = bmiGroup(bmi), hg = hhGroup(+v("c_hh"));
+  $("c_bmi").textContent = isFinite(bmi) ? `BMI ${bmi.toFixed(1)} → group ${bg.replace("-", "–")}; household group ${hg.replace("-", "–")}` : "";
+  const on = {"(Intercept)":1, "sexMale": v("c_sex")==="Male", ["age_grp"+v("c_age")]:1, ["bmi_grp"+bg]:1, ["hh_grp"+hg]:1, ["edu"+v("c_edu")]:1, ["contact_case"+v("c_case")]:1, ["contact_trav"+v("c_trav")]:1};
+  const x = RM.names.map(n => on[n] ? 1 : 0);
+  let eta = 0; x.forEach((xi,i) => eta += xi * RM.coef[RM.names[i]]);
+  let varr = 0; for (let i=0;i<x.length;i++) for (let j=0;j<x.length;j++) varr += x[i]*RM.vcov[i][j]*x[j];
+  const k = +v("c_re"), u = k * RM.re_sd; const se = Math.sqrt(varr);
+  const p = expit(eta+u), lo = expit(eta+u-1.96*se), hi = expit(eta+u+1.96*se);
+  $("c_reLab").textContent = k === 0 ? "typical (0 SD)" : `${k > 0 ? "higher" : "lower"} than typical (${k > 0 ? "+" : ""}${k} SD)`;
+  $("c_p").textContent = Math.round(p*100) + "%";
+  $("c_ci").textContent = `predicted probability of testing IgG-positive (95% CI ${Math.round(lo*100)}–${Math.round(hi*100)}%)`;
+  $("c_band").style.left = (lo*100)+"%"; $("c_band").style.width = ((hi-lo)*100)+"%"; $("c_pt").style.left = (p*100)+"%";
+  $("c_or").textContent = `Odds compared with someone in every reference group, in a typical household: × ${Math.exp(eta - RM.coef["(Intercept)"] + u).toFixed(2)}`;
+}
+document.querySelectorAll("#calc select, #calc input, #c_re").forEach(el => el.addEventListener("input", updateCalc));
+$("c_ref").onclick = () => { $("c_sex").value="Female"; $("c_age").value="5-14"; $("c_h").value=165; $("c_w").value=62; $("c_hh").value=4; $("c_edu").value="Secondary"; $("c_case").value="No"; $("c_trav").value="No"; $("c_re").value=0; updateCalc(); };
+
+/* ============ 08 SIMULATION ============ */
+function randn(){ let u=0,v=0; while(!u) u=Math.random(); while(!v) v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function rgamma(a){ if (a < 1) return rgamma(a+1)*Math.pow(Math.random(), 1/a);
+  const d = a - 1/3, c = 1/Math.sqrt(9*d); for(;;){ let x, v; do { x = randn(); v = 1 + c*x; } while (v <= 0); v = v*v*v; const u = Math.random();
+    if (u < 1 - 0.0331*x*x*x*x) return d*v; if (Math.log(u) < 0.5*x*x + d*(1 - v + Math.log(v))) return d*v; } }
+function rbeta(a,b){ const x = rgamma(a), y = rgamma(b); return x/(x+y); }
+function runSim(){
+  const icc = +$("s_icc").value, M = +$("s_m").value, P = 0.30, H = 180, S = 300;
+  const est = [], ns = []; let covered = 0;
+  for (let s=0; s<S; s++){ let pos = 0, n = 0;
+    for (let h=0; h<H; h++){ const m = Math.floor(M) + (Math.random() < M - Math.floor(M) ? 1 : 0) || 1; n += m;
+      const ph = icc <= 0.0001 ? P : rbeta(P*(1-icc)/icc, (1-P)*(1-icc)/icc);
+      for (let k=0;k<m;k++) if (Math.random() < ph) pos++; }
+    const e = pos/n; est.push(e); ns.push(n); const se = Math.sqrt(e*(1-e)/n); if (P >= e-1.96*se && P <= e+1.96*se) covered++; }
+  const mean = est.reduce((a,b)=>a+b,0)/S, sd = Math.sqrt(est.reduce((a,b)=>a+(b-mean)**2,0)/(S-1));
+  const nbar = ns.reduce((a,b)=>a+b,0)/S, naive = Math.sqrt(P*(1-P)/nbar);
+  $("h_sd").textContent = (sd*100).toFixed(1) + " pts"; $("h_naive").textContent = (naive*100).toFixed(1) + " pts";
+  $("h_deff").textContent = ((sd/naive)**2).toFixed(2); $("h_deff_f").textContent = (1 + (M-1)*icc).toFixed(2);
+  $("h_cov").textContent = Math.round(covered/S*100) + "%";
+  if (!window.Plotly) return libMissing($("histo"), "Plotly");
+  Plotly.react("histo", [{type:"histogram", x:est.map(e=>e*100), xbins:{start:10, end:50, size:0.75}, marker:{color:"#0b6e99", line:{color:"#fff", width:1}}, hovertemplate:"%{x}%: %{y} surveys<extra></extra>"}],
+   {height:300, margin:{l:55,r:10,t:30,b:50}, font:{family:"Inter, system-ui, sans-serif", size:13, color:"#1f2933"}, paper_bgcolor:"#fff", plot_bgcolor:"#fff", bargap:0.02,
+    xaxis:{title:{text:"Estimated prevalence in each simulated survey (%)"}, range:[14,46], gridcolor:"#eef1f4"}, yaxis:{title:{text:"Surveys"}, gridcolor:"#eef1f4"},
+    shapes:[{type:"line", x0:30, x1:30, yref:"paper", y0:0, y1:1, line:{color:"#102a43", dash:"dash", width:2}}],
+    annotations:[{x:30, yref:"paper", y:1, yanchor:"bottom", text:"truth: 30%", showarrow:false}]}, {displayModeBar:false, responsive:true});
+}
+const simLabels = () => { $("o_icc").textContent = (+$("s_icc").value).toFixed(2); $("o_m").textContent = (+$("s_m").value).toFixed(1); };
+["s_icc","s_m"].forEach(id => $(id).addEventListener("input", simLabels));
+["s_icc","s_m"].forEach(id => $(id).addEventListener("change", runSim));
+$("runSim").onclick = runSim;
+document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => { const [i,m] = b.dataset.preset.split(","); $("s_icc").value = i; $("s_m").value = m; simLabels(); runSim(); });
+
+/* ============ 09 webR (shared with the tutor) ============ */
+const R_PREP = `df <- read.csv("/home/web_user/survey.csv", na.strings = c("", "NA"))
+df$igg <- as.integer(df$igg_result == "Positive")
+df$sex <- factor(df$sex, levels = c("Female", "Male"))
+df$age_grp <- cut(df$age_years, c(-Inf, 14, 29, 44, 64, Inf), labels = c("5-14", "15-29", "30-44", "45-64", "65+"))
+bmi <- df$weight_kg / (df$height_cm / 100)^2
+df$bmi_grp <- relevel(cut(bmi, c(-Inf, 18.5, 25, 30, Inf), right = FALSE, labels = c("<18.5", "18.5-24.9", "25-29.9", "30+")), "18.5-24.9")
+df$hh_size <- df$n_household_aged_15plus + df$n_household_under15
+df$hh_grp <- relevel(cut(df$hh_size, c(-Inf, 2, 5, Inf), labels = c("1-2", "3-5", "6+")), "3-5")
+ed <- df$education; ed[ed %in% c("No response", "Other")] <- NA; ed[ed == "Doctorate"] <- "University"
+df$edu <- relevel(factor(ed), "Secondary")
+df$contact_case <- relevel(factor(df$contact_covid_case_since_mar2020), "No")
+df$contact_trav <- relevel(factor(df$contact_intl_traveller_since_mar2020), "No")
+rm(bmi, ed)`;
+const EXAMPLES = [
+`# Ordinary logistic regression: treats all people as independent
+fit_glm <- glm(igg ~ sex + age_grp + bmi_grp + hh_grp + edu +
+                 contact_case + contact_trav,
+               data = df, family = binomial)
+b  <- coef(fit_glm)
+se <- sqrt(diag(vcov(fit_glm)))
+round(exp(cbind(OR = b, lo = b - 1.96 * se, hi = b + 1.96 * se)), 2)`,
+`# The Figure 2 model: one random intercept per household
+library(lme4)   # first use downloads the package (up to a minute)
+fit_mm <- glmer(igg ~ sex + age_grp + bmi_grp + hh_grp + edu +
+                  contact_case + contact_trav + (1 | household_id),
+                data = df, family = binomial,
+                control = glmerControl(optimizer = "bobyqa"))
+b  <- fixef(fit_mm)
+se <- sqrt(diag(vcov(fit_mm)))
+round(exp(cbind(OR = b, lo = b - 1.96 * se, hi = b + 1.96 * se)), 2)
+
+# How much do household baselines vary? (the paper doesn't report this)
+VarCorr(fit_mm)`,
+`# Share of IgG-positive members in each household
+hh <- aggregate(igg ~ household_id, data = df, FUN = mean)
+summary(hh$igg)
+hist(hh$igg * 100, breaks = seq(0, 100, 10), col = "#0b6e99", border = "white",
+     main = "Households by share of members IgG-positive",
+     xlab = "% of household members IgG-positive", ylab = "Households")`];
+let EX = 0; $("rCode").value = EXAMPLES[0];
+const R = {webR:null, ready:null, busy:false, pkgs:new Set()};
+function setStatus(txt, cls){ $("rStatus").textContent = txt; $("rDot").className = "dot" + (cls ? " "+cls : ""); }
+function startR(){
+  if (R.ready) return R.ready;
+  R.ready = (async () => {
+    setStatus("Starting R (first time only, about 20 seconds)…", "busy");
+    const { WebR } = await import("https://webr.r-wasm.org/v0.5.4/webr.mjs");
+    R.webR = new WebR(); await R.webR.init();
+    await R.webR.FS.writeFile("/home/web_user/survey.csv", new TextEncoder().encode(CSV));
+    await R.webR.evalRVoid(R_PREP);
+    setStatus("R is ready", "ok");
+  })();
+  R.ready.catch(() => { R.ready = null; setStatus("R failed to start. Check your connection and that the page is not inside a chat preview.", ""); });
+  return R.ready;
+}
+async function execR(code){   // returns {text, images, error}
+  await startR();
+  const need = [...code.matchAll(/(?:library|require)\(\s*["']?([A-Za-z0-9.]+)["']?\s*\)/g)].map(m=>m[1]).filter(p => !["stats","graphics","utils","grDevices","methods","base"].includes(p) && !R.pkgs.has(p));
+  if (need.length){ setStatus(`Installing ${need.join(", ")} (first time only, can take a minute)…`, "busy"); await R.webR.installPackages(need, {quiet:true}); need.forEach(p=>R.pkgs.add(p)); }
+  setStatus("Running…", "busy");
+  const shelter = await new R.webR.Shelter();
+  try {
+    const res = await shelter.captureR(code, {withAutoprint:true, captureStreams:true, captureConditions:false, captureGraphics:{width:640, height:420}});
+    return {output: res.output, images: res.images || []};
+  } finally { await shelter.purge(); setStatus("R is ready", "ok"); }
+}
+function renderROut(box, res){
+  box.innerHTML = "";
+  res.output.forEach(o => { const pre = document.createElement("pre"); pre.textContent = o.data; if (o.type === "stderr") pre.className = "err"; box.appendChild(pre); });
+  res.images.forEach(img => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; c.getContext("2d").drawImage(img,0,0); box.appendChild(c); });
+  if (!res.output.length && !res.images.length) box.innerHTML = "<pre class='muted'>(no output)</pre>";
+}
+async function runRBox(codeEl, outEl, btn){
+  if (R.busy) return; R.busy = true; if (btn) btn.disabled = true;
+  try { renderROut(outEl, await execR(codeEl.value)); }
+  catch(e){ outEl.innerHTML = ""; const pre = document.createElement("pre"); pre.className = "err"; pre.textContent = "Error: " + (e.message || e); outEl.appendChild(pre); if (R.webR) setStatus("R is ready", "ok"); }
+  finally { R.busy = false; if (btn) btn.disabled = false; }
+}
+$("runR").onclick = () => runRBox($("rCode"), $("rOut"), $("runR"));
+function codeKeys(el, run){ el.addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter"){ e.preventDefault(); run(); }
+  if (e.key === "Tab" && !e.shiftKey){ e.preventDefault(); const s = el.selectionStart; el.setRangeText("  ", s, el.selectionEnd, "end"); } }); }
+codeKeys($("rCode"), () => $("runR").click());
+$("resetR").onclick = () => { $("rCode").value = EXAMPLES[EX]; };
+document.querySelectorAll("#exSeg button").forEach(b => b.onclick = () => { EX = +b.dataset.ex; $("rCode").value = EXAMPLES[EX];
+  document.querySelectorAll("#exSeg button").forEach(x => x.setAttribute("aria-pressed", x===b)); });
+
+/* ============ 10 DuckDB + AI tutor ============ */
+const DB = {conn:null, ready:null};
+function startDB(){
+  if (DB.ready) return DB.ready;
+  DB.ready = (async () => {
+    const duckdb = await import("https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0/+esm");
+    const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
+    const wurl = URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`], {type:"text/javascript"}));
+    const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), new Worker(wurl));
+    await db.instantiate(bundle.mainModule, bundle.pthreadWorker); URL.revokeObjectURL(wurl);
+    await db.registerFileText("survey.csv", CSV);
+    DB.conn = await db.connect();
+    await DB.conn.query(`CREATE TABLE survey AS SELECT * FROM read_csv_auto('survey.csv', header=true)`);
+  })();
+  DB.ready.catch(() => DB.ready = null);
+  return DB.ready;
+}
+async function execSQL(sql){
+  await startDB();
+  const res = await DB.conn.query(sql);
+  const plain = v => { if (v === null || v === undefined) return null; if (typeof v === "bigint") return Number(v);
+    if (typeof v === "number" || typeof v === "string" || typeof v === "boolean") return v;
+    if (v instanceof Date) return v.toISOString(); const s = String(v).replace(/^"|"$/g, ""); const n = Number(s); return s !== "" && isFinite(n) ? n : s; };
+  const rows = res.toArray().slice(0, 200).map(r => { const o = r.toJSON(); for (const k in o) o[k] = plain(o[k]); return o; });
+  return {rows, total: res.numRows};
+}
+function sqlTable(r){
+  if (!r.rows.length) return "<pre class='muted'>(no rows)</pre>";
+  const cols = Object.keys(r.rows[0]); const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  return `<div style="overflow:auto"><table class="sqlres"><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${r.rows.slice(0,50).map(row=>`<tr>${cols.map(c=>`<td>${esc(row[c])}</td>`).join("")}</tr>`).join("")}</table></div>${r.total > 50 ? `<p class="small muted">Showing 50 of ${r.total} rows.</p>` : ""}`;
+}
+async function runSqlBox(codeEl, outEl, statusEl){
+  if (statusEl) statusEl.textContent = DB.conn ? "Running…" : "Loading DuckDB…";
+  try { outEl.innerHTML = sqlTable(await execSQL(codeEl.value)); if (statusEl) statusEl.textContent = ""; }
+  catch(e){ outEl.innerHTML = ""; const pre = document.createElement("pre"); pre.className = "err"; pre.textContent = "Error: " + (e.message || e); outEl.appendChild(pre); if (statusEl) statusEl.textContent = ""; }
+}
+$("runSql").onclick = () => runSqlBox($("sqlCode"), $("sqlOut"), $("sqlStatus"));
+codeKeys($("sqlCode"), () => $("runSql").click());
+
+function searchPaper(query, k=4){
+  const words = query.toLowerCase().split(/[^a-z0-9.-]+/).filter(w => w.length > 2);
+  const scored = PAPER.chunks.map((c, i) => { const txt = (c.section + " " + c.text).toLowerCase(); let s = 0;
+    words.forEach(w => { const m = txt.split(w).length - 1; if (m) s += 1 + Math.log(m); }); return {i, s}; });
+  return scored.filter(x => x.s > 0).sort((a,b)=>b.s-a.s).slice(0,k).map(x => ({section: PAPER.chunks[x.i].section, text: PAPER.chunks[x.i].text}));
+}
+
+const SYSTEM = `You are a patient tutor helping readers understand one statistical method: logistic regression with household random intercepts, as used for Figure 2 of Nwosu et al. (2021), "SARS-CoV-2 antibody seroprevalence and associated risk factors in an urban district in Cameroon" (Nature Communications).
+
+Tools:
+- search_paper: search the full text of the paper. Use it before stating any fact about the study, and say which section your facts come from.
+- query_data: run DuckDB SQL on the table "survey" (one row per person, 971 rows). Columns include participant_id, household_id, neighbourhood, sex ('Female'/'Male'), age_years, igg_result ('Positive'/'Negative'), igm_result, education, height_cm, weight_kg, n_household_aged_15plus, n_household_under15, contact_covid_case_since_mar2020 and contact_intl_traveller_since_mar2020 ('Yes'/'No'/'Don''t know'), has_chronic_condition, and symptom flags symp_* (0/1).
+- run_r: run R code (webR) in the reader's browser. A data frame df is already loaded with model variables: igg (0/1), sex, age_grp, bmi_grp, hh_grp (reference "3-5"), edu, contact_case, contact_trav, household_id. lme4 can be loaded with library(lme4) (first load is slow). Keep R code short and print results.
+
+Rules: be concise and concrete; explain in plain language first, then the technical detail. If the paper or data can't answer something, say so plainly instead of guessing. Distinguish what the paper reports from what you computed from the data. Never present odds ratios as probabilities or as causal effects.`;
+
+const TUT = {provider:null, models:[], history:[], busy:false};
+function detectProvider(k){ k = k.trim(); if (!k) return null; if (k.startsWith("sk-or-")) return "openrouter"; if (k.startsWith("sk-ant-")) return "anthropic"; if (k.startsWith("sk-")) return "openai"; return "unknown"; }
+const PROV_NAME = {openrouter:"OpenRouter", anthropic:"Anthropic", openai:"OpenAI", custom:"Custom endpoint", unknown:"Unrecognised key"};
+async function listModels(p, key){
+  if (p === "openrouter"){ const r = await fetch("https://openrouter.ai/api/v1/models"); const j = await r.json();
+    return j.data.filter(m => (m.supported_parameters || []).includes("tools") && !/:batch$/.test(m.id)).map(m => ({id:m.id, label:m.name || m.id})).sort((a,b)=>a.label.localeCompare(b.label)); }
+  if (p === "openai"){ const r = await fetch("https://api.openai.com/v1/models", {headers:{Authorization:"Bearer " + key}}); if (!r.ok) throw new Error("OpenAI rejected the key (" + r.status + ")");
+    const j = await r.json(); return j.data.map(m=>m.id).filter(id => /^(gpt-|o\d|chatgpt)/.test(id) && !/(audio|realtime|tts|transcribe|image|search|embedding|instruct)/.test(id)).sort().reverse().map(id=>({id, label:id})); }
+  if (p === "anthropic"){ const r = await fetch("https://api.anthropic.com/v1/models?limit=100", {headers:{"x-api-key":key, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true"}});
+    if (!r.ok) throw new Error("Anthropic rejected the key (" + r.status + ")"); const j = await r.json(); return j.data.map(m => ({id:m.id, label:m.display_name || m.id})); }
+  return [];
+}
+let keyTimer = null;
+$("k_key").addEventListener("input", () => { clearTimeout(keyTimer); keyTimer = setTimeout(onKey, 500); });
+async function onKey(){
+  const key = $("k_key").value.trim(); const p = detectProvider(key); TUT.provider = p;
+  try { sessionStorage.setItem("tyw_key", key); } catch(e){}
+  const sel = $("k_model"); sel.disabled = true;
+  if (!p){ $("k_prov").textContent = ""; sel.innerHTML = "<option>Paste a key first</option>"; return; }
+  if (p === "unknown"){ $("k_prov").textContent = "Key not recognised (expected sk-…, sk-ant-… or sk-or-…)"; return; }
+  $("k_prov").textContent = PROV_NAME[p] + " key detected · loading models…";
+  try {
+    const ms = await listModels(p, key); TUT.models = ms;
+    const pref = {openai:/^gpt-5|^gpt-4\.1|^gpt-4o/, anthropic:/sonnet/, openrouter:/anthropic\/claude-sonnet|openai\/gpt-5|google\/gemini/};
+    sel.innerHTML = ms.map(m => `<option value="${m.id}">${m.label}</option>`).join("");
+    const best = ms.find(m => pref[p].test(m.id)); if (best) sel.value = best.id;
+    sel.disabled = false; $("k_prov").textContent = `${PROV_NAME[p]} key detected · ${ms.length} models`;
+  } catch(e){ $("k_prov").textContent = PROV_NAME[p] + ": " + (e.message || e); }
+}
+try { const k = sessionStorage.getItem("tyw_key"); if (k){ $("k_key").value = k; onKey(); } } catch(e){}
+
+const SUGGEST = ["Why does Figure 2 need a random intercept for each household?",
+ "Using SQL, what share of people in households of 6 or more were IgG-positive?",
+ "Fit the model with and without the household intercept in R and compare the odds ratio for men.",
+ "Explain the intercept and why the paper's figure can't give me a probability."];
+$("chips").innerHTML = SUGGEST.map((s,i) => `<button class="chip" data-s="${i}">${s}</button>`).join("");
+document.querySelectorAll("#chips .chip").forEach(b => b.onclick = () => { $("k_q").value = SUGGEST[+b.dataset.s]; send(); });
+
+let AI = null;
+async function loadAI(){
+  if (AI) return AI;
+  const Q = "?deps=zod@4.1.12";   // pin one zod version so the three packages agree
+  const [ai, oa, an] = await Promise.all([import("https://esm.sh/ai@6.0.326" + Q), import("https://esm.sh/@ai-sdk/openai@3.0.139" + Q), import("https://esm.sh/@ai-sdk/anthropic@3.0.140" + Q)]);
+  AI = {ai, oa, an}; return AI;
+}
+function getModel(){
+  const key = $("k_key").value.trim(); const base = $("k_base").value.trim();
+  if (base){ return AI.oa.createOpenAI({apiKey: key || "none", baseURL: base}).chat($("k_custom_model").value.trim() || "default"); }
+  const id = $("k_model").value; const p = TUT.provider;
+  if (p === "anthropic") return AI.an.createAnthropic({apiKey:key, headers:{"anthropic-dangerous-direct-browser-access":"true"}})(id);
+  if (p === "openrouter") return AI.oa.createOpenAI({apiKey:key, baseURL:"https://openrouter.ai/api/v1"}).chat(id);
+  if (p === "openai") return AI.oa.createOpenAI({apiKey:key}).chat(id);
+  throw new Error("Paste an API key first.");
+}
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function addMsg(role, html){ const d = document.createElement("div"); d.className = "msg " + role; d.innerHTML = `<div class="bubble">${html}</div>`; $("chat").appendChild(d); $("chat").scrollTop = $("chat").scrollHeight; return d; }
+function toolBox(parent, name, input, result){
+  const box = document.createElement("div"); box.className = "toolcall";
+  if (name === "search_paper"){
+    box.innerHTML = `<div class="tl">🔎 Searched the paper for “${esc(input.query)}”</div>`;
+    const det = document.createElement("details"); det.innerHTML = `<summary class="small">${result.length} passages</summary>` + result.map(r => `<pre><b>${esc(r.section)}</b>\n${esc(r.text)}</pre>`).join(""); box.appendChild(det);
+  } else if (name === "query_data"){
+    box.innerHTML = `<div class="tl">🗄️ Ran SQL on the survey data (edit and run again)</div><textarea class="code" spellcheck="false"></textarea><div class="row"><button class="btn">▶ Run</button></div><div class="out"></div>`;
+    const ta = box.querySelector("textarea"), out = box.querySelector(".out"); ta.value = input.sql;
+    out.innerHTML = result.error ? `<pre class="err">${esc(result.error)}</pre>` : sqlTable(result);
+    box.querySelector("button").onclick = () => runSqlBox(ta, out); codeKeys(ta, () => runSqlBox(ta, out));
+  } else if (name === "run_r"){
+    box.innerHTML = `<div class="tl">📊 Ran R code (edit and run again)</div><textarea class="code" spellcheck="false"></textarea><div class="row"><button class="btn">▶ Run</button></div><div class="out"></div>`;
+    const ta = box.querySelector("textarea"), out = box.querySelector(".out"), btn = box.querySelector("button"); ta.value = input.code;
+    if (result._res) renderROut(out, result._res); else out.innerHTML = `<pre class="err">${esc(result.error || "")}</pre>`;
+    btn.onclick = () => runRBox(ta, out, btn); codeKeys(ta, () => runRBox(ta, out, btn));
+  }
+  parent.querySelector(".bubble").appendChild(box);
+}
+async function send(){
+  const q = $("k_q").value.trim(); if (!q || TUT.busy) return;
+  if (!$("k_key").value.trim() && !$("k_base").value.trim()){ addMsg("bot", "<span class='muted'>Paste an API key first.</span>"); return; }
+  TUT.busy = true; $("k_send").disabled = true; $("k_q").value = "";
+  if ($("chat").querySelector("p.muted")) $("chat").innerHTML = "";
+  addMsg("user", esc(q)); const bot = addMsg("bot", "<span class='muted'>Thinking…</span>");
+  TUT.history.push({role:"user", content:q});
+  try {
+    await loadAI(); const { generateText, tool, jsonSchema, stepCountIs } = AI.ai;
+    const pending = {};
+    const tools = {
+      search_paper: tool({description:"Search the full text of the paper. Returns the most relevant passages with their section names.",
+        inputSchema: jsonSchema({type:"object", properties:{query:{type:"string", description:"keywords to search for"}}, required:["query"]}),
+        execute: async ({query}) => { const r = searchPaper(query); toolBox(bot, "search_paper", {query}, r); return JSON.parse(JSON.stringify(r)); }}),
+      query_data: tool({description:"Run a DuckDB SQL query on the table survey. Returns up to 200 rows.",
+        inputSchema: jsonSchema({type:"object", properties:{sql:{type:"string"}}, required:["sql"]}),
+        execute: async ({sql}) => { let r; try { r = await execSQL(sql); } catch(e){ r = {error: String(e.message || e)}; } toolBox(bot, "query_data", {sql}, r); return JSON.parse(JSON.stringify(r.error ? {error:r.error} : {rows:r.rows.slice(0,60), total:Number(r.total)})); }}),
+      run_r: tool({description:"Run R code in the reader's browser (webR). df is preloaded. Returns printed output.",
+        inputSchema: jsonSchema({type:"object", properties:{code:{type:"string"}}, required:["code"]}),
+        execute: async ({code}) => { let res = null, err = null; try { res = await execR(code); } catch(e){ err = String(e.message || e); }
+          toolBox(bot, "run_r", {code}, res ? {_res:res} : {error:err});
+          return err ? {error:err} : {output: res.output.map(o => (o.type === "stderr" ? "[stderr] " : "") + o.data).join("\n").slice(0, 6000), plots: res.images.length}; }})
+    };
+    bot.querySelector(".bubble").innerHTML = "";
+    const result = await generateText({model:getModel(), system:SYSTEM, messages:TUT.history, tools, stopWhen: stepCountIs(8)});
+    TUT.history.push(...result.response.messages);
+    const ans = document.createElement("div"); ans.style.whiteSpace = "pre-wrap"; ans.textContent = result.text || "(no answer text)";
+    bot.querySelector(".bubble").appendChild(ans);
+  } catch(e){
+    TUT.history.pop();
+    bot.querySelector(".bubble").insertAdjacentHTML("beforeend", `<pre class="err" style="color:var(--bad);white-space:pre-wrap">Error: ${esc(e.message || e)}</pre>`);
+  } finally { TUT.busy = false; $("k_send").disabled = false; $("chat").scrollTop = $("chat").scrollHeight; }
+}
+$("k_send").onclick = send; $("k_q").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+$("k_clear").onclick = () => { TUT.history = []; $("chat").innerHTML = "<p class='muted small' style='margin:0'>Chat cleared.</p>"; };
+
+/* ============ 11 QUIZ ============ */
+const QKEY = "tyw_quiz_v1";
+let QS = {i:0, ans:{}, order:{}};
+try { const s = JSON.parse(localStorage.getItem(QKEY)); if (s && s.ans) QS = s; } catch(e){}
+const saveQ = () => { try { localStorage.setItem(QKEY, JSON.stringify(QS)); } catch(e){} };
+const norm = s => s.trim().toLowerCase().replace(/[.!]/g, "");
+function qCorrect(q, a){ if (a === undefined) return null;
+  if (q.type === "mcq") return a === q.a; if (q.type === "fill") return q.accept.map(norm).includes(norm(a));
+  if (q.type === "match") return a.every((k,i) => k === q.keys[i]); }
+function renderQuiz(){
+  const qs = QUIZ[LANG], n = qs.length; QS.i = Math.min(QS.i, n-1); const q = qs[QS.i]; const a = QS.ans[q.id];
+  const score = qs.filter(x => qCorrect(x, QS.ans[x.id]) === true).length;
+  let body = "";
+  if (q.type === "mcq") body = `<div class="opts">${q.o.map((o,oi)=>`<button class="opt ${a!==undefined ? (oi===q.a?"right":(oi===a?"wrong":"")) : ""}" data-o="${oi}">${o}</button>`).join("")}</div>`;
+  if (q.type === "fill") body = `<div class="row"><input type="text" id="qFill" placeholder="${t("q_type")}" value="${a!==undefined ? esc(a) : ""}" style="min-width:220px"><button class="btn primary" id="qCheck">${t("q_check")}</button>${a!==undefined && !qCorrect(q,a) ? `<button class="btn" id="qShow">${t("q_show")}</button>` : ""}</div>`;
+  if (q.type === "match"){
+    if (!QS.order[q.id]) { QS.order[q.id] = q.keys.slice().sort(() => Math.random()-0.5); if (QS.order[q.id].every((k,i)=>k===q.keys[i])) QS.order[q.id].reverse(); }
+    const cur = a || QS.order[q.id];
+    body = `<p class="small muted">${t("q_drag")}</p><div class="match"><ol>${q.keys.map(k=>`<li>${GLOSS[LANG][k][0]}</li>`).join("")}</ol><ul id="qMatch">${cur.map((k,i)=>`<li data-k="${k}" class="${a ? (k===q.keys[i]?"right":"wrong") : ""}">${GLOSS[LANG][k][1]}</li>`).join("")}</ul></div><div class="row"><button class="btn primary" id="qCheck">${t("q_check")}</button></div>`;
+  }
+  const ok = qCorrect(q, a);
+  const fb = a === undefined ? "" : `<div class="fb ${ok ? "good" : "bad"}"><b>${ok ? t("q_right") : t("q_wrong")}</b> ${q.e}</div>`;
+  $("quiz").innerHTML = `<div class="qcard"><div class="qtype">${t("q_of",{i:QS.i+1,n})} · ${t("qt_"+q.type)}</div><div class="qtext">${q.q}</div>${body}${fb}
+    <div class="qnav"><button class="btn" id="qPrev" ${QS.i===0?"disabled":""}>${t("q_prev")}</button><button class="btn" id="qNext" ${QS.i===n-1?"disabled":""}>${t("q_next")}</button><button class="btn" id="qReset">${t("q_reset")}</button>
+    <span class="small muted">${t("q_score",{s:score,n})}</span><div class="pdots">${qs.map((x,i)=>`<button data-i="${i}" class="${QS.ans[x.id]!==undefined?"done":""} ${i===QS.i?"cur":""}" aria-label="${i+1}">${i+1}</button>`).join("")}</div></div></div>`;
+  $("quiz").querySelectorAll(".opt").forEach(b => b.onclick = () => { if (QS.ans[q.id] !== undefined) return; QS.ans[q.id] = +b.dataset.o; saveQ(); renderQuiz(); });
+  if (q.type === "fill"){ const go = () => { const v = $("qFill").value; if (!v.trim()) return; QS.ans[q.id] = v; saveQ(); renderQuiz(); };
+    $("qCheck").onclick = go; $("qFill").onkeydown = e => { if (e.key === "Enter") go(); };
+    if ($("qShow")) $("qShow").onclick = () => { $("qFill").value = q.accept[0]; }; }
+  if (q.type === "match"){
+    if (window.Sortable) Sortable.create($("qMatch"), {animation:150, onEnd: () => { QS.order[q.id] = [...$("qMatch").children].map(li => li.dataset.k); delete QS.ans[q.id]; saveQ();
+      [...$("qMatch").children].forEach(li => li.className = ""); const f = $("quiz").querySelector(".fb"); if (f) f.remove(); }});
+    $("qCheck").onclick = () => { QS.ans[q.id] = [...$("qMatch").children].map(li => li.dataset.k); saveQ(); renderQuiz(); };
+    equalRows(); }
+  $("qPrev").onclick = () => { QS.i--; saveQ(); renderQuiz(); }; $("qNext").onclick = () => { QS.i++; saveQ(); renderQuiz(); };
+  $("qReset").onclick = () => { QS = {i:0, ans:{}, order:{}}; saveQ(); renderQuiz(); };
+  $("quiz").querySelectorAll(".pdots button").forEach(b => b.onclick = () => { QS.i = +b.dataset.i; saveQ(); renderQuiz(); });
+}
+
+function equalRows(){ const lis = [...$("quiz").querySelectorAll(".match li")]; if (!lis.length) return;
+  lis.forEach(l => l.style.minHeight = ""); const h = Math.max(...lis.map(l => l.offsetHeight)); lis.forEach(l => l.style.minHeight = h + "px"); }
+window.addEventListener("resize", equalRows);
+
+/* ============ 12 FLASHCARDS ============ */
+let fcOrder = null, fcI = 0;
+const cards = () => Object.values(GLOSS[LANG]);
+function renderCards(){ const c = cards(); if (!fcOrder || fcOrder.length !== c.length) fcOrder = c.map((_,i)=>i);
+  const card = c[fcOrder[fcI]]; $("fcFront").textContent = card[0]; $("fcBack").textContent = card[1]; $("fcCount").textContent = t("fc_n", {i:fcI+1, n:c.length}); }
+const flash = $("flash"); const flip = () => flash.classList.toggle("flipped");
+flash.onclick = flip; flash.onkeydown = e => { if (e.key===" "||e.key==="Enter"){ e.preventDefault(); flip(); } };
+$("fcFlip").onclick = flip;
+$("fcNext").onclick = () => { flash.classList.remove("flipped"); fcI = (fcI+1) % cards().length; setTimeout(renderCards, 150); };
+$("fcPrev").onclick = () => { flash.classList.remove("flipped"); fcI = (fcI-1+cards().length) % cards().length; setTimeout(renderCards, 150); };
+$("fcShuffle").onclick = () => { fcOrder.sort(() => Math.random()-0.5); fcI = 0; flash.classList.remove("flipped"); renderCards(); };
+$("fcCsv").onclick = () => { const q = s => '"' + s.replace(/"/g,'""') + '"';
+  download(`household_clustering_flashcards_${LANG}.csv`, new Blob(["﻿" + cards().map(c => q(c[0]) + "," + q(c[1])).join("\n")], {type:"text/csv;charset=utf-8"})); };
+$("fcPrint").onclick = () => { $("printcards").innerHTML = cards().map(c => `<div><b>${esc(c[0])}</b></div><div>${esc(c[1])}</div>`).join("");
+  document.body.classList.add("print-cards"); window.print(); setTimeout(()=>document.body.classList.remove("print-cards"), 800); };
+
+/* ============ 13 SLIDES ============ */
+const SLIDES = [
+ {title:"Why households matter", sub:"Logistic regression with household random intercepts: the method behind Figure 2 of Nwosu et al. (2021)"},
+ {title:"A yes/no outcome needs logistic regression", bullets:["Outcome: IgG antibodies, positive or negative","The model predicts the log-odds of testing positive","Each predictor gets an odds ratio: men 1.6 (95% CI 1.2–2.2) vs women"]},
+ {title:"People were sampled in households", bullets:["971 people in 180 households, everyone in each household tested","Household members share exposure, so their results are correlated","Treating them as independent overstates how much we know"]},
+ {title:"The fix: a random intercept per household", bullets:["Each household gets its own baseline log-odds","Baselines come from a normal distribution; our refit: SD 0.51","Effects of sex, age, BMI and household size are shared by everyone"]},
+ {title:"What changes in practice", bullets:["Here, intervals widen by about 5%: clustering is modest (ICC ≈ 0.07)","With strong clustering or large households, the difference is far bigger","Rule of thumb: design effect ≈ 1 + (m − 1) × ICC"]},
+ {title:"Reading Figure 2 carefully", bullets:["Odds ratios compare odds with a reference group, not probabilities","Associations in this sample, not causes","No intercept is reported, so you can't compute a probability from the figure alone"]}];
+(function buildDeck(){
+  $("deckSlides").innerHTML = SLIDES.map((s,i) => i === 0
+    ? `<section><p style="font-size:.6em;color:#0b6e99;font-weight:600;letter-spacing:.08em;text-transform:uppercase">Teach your way · sample deck</p><h2 style="font-size:2em!important">${s.title}</h2><p style="font-size:.8em;color:#52606d">${s.sub}</p></section>`
+    : `<section><h2>${s.title}</h2><ul>${s.bullets.map(b=>`<li>${b}</li>`).join("")}</ul></section>`).join("");
+  if (!window.Reveal) return libMissing(document.querySelector(".deckwrap"), "Reveal.js");
+  const deck = new Reveal($("deck"), {embedded:true, hash:false, controls:true, progress:true, slideNumber:true, keyboardCondition:"focused", width:960, height:540, margin:0.06, transition:"slide"});
+  deck.initialize();
+})();
+$("dlPptx").onclick = async () => {
+  if (!window.PptxGenJS) return alertMsg("The PowerPoint library didn't load.");
+  const p = new PptxGenJS(); p.layout = "LAYOUT_16x9"; p.title = "Why households matter";
+  SLIDES.forEach((s,i) => { const sl = p.addSlide(); sl.background = {color:"FFFFFF"};
+    sl.addShape(p.ShapeType.rect, {x:0, y:5.45, w:10, h:0.175, fill:{color:"0B6E99"}});
+    if (i === 0){ sl.addText("TEACH YOUR WAY · SAMPLE DECK", {x:0.6, y:1.3, w:8.8, h:0.4, fontSize:12, bold:true, color:"0B6E99", fontFace:"Arial"});
+      sl.addText(s.title, {x:0.6, y:1.75, w:8.8, h:1.0, fontSize:40, bold:true, color:"102A43", fontFace:"Arial"});
+      sl.addText(s.sub, {x:0.6, y:2.85, w:8.8, h:0.9, fontSize:18, color:"52606D", fontFace:"Arial"}); }
+    else { sl.addText(s.title, {x:0.6, y:0.45, w:8.8, h:0.8, fontSize:28, bold:true, color:"102A43", fontFace:"Arial"});
+      sl.addText(s.bullets.map((b,j) => ({text:b, options:{bullet:true, breakLine: j < s.bullets.length-1}})), {x:0.7, y:1.45, w:8.6, h:3.6, fontSize:20, color:"1F2933", fontFace:"Arial", paraSpaceAfter:12, valign:"top"}); }
+    sl.addText(`${i+1}`, {x:9.2, y:5.05, w:0.5, h:0.3, fontSize:10, color:"7B8794", align:"right", fontFace:"Arial"}); });
+  await p.writeFile({fileName:"why_households_matter.pptx"});
+};
+$("dlPdf").onclick = () => { $("printslides").innerHTML = SLIDES.map(s => `<section><h2>${esc(s.title)}</h2>${s.sub ? `<p style="font-size:18pt;color:#52606d">${esc(s.sub)}</p>` : `<ul>${s.bullets.map(b=>`<li>${esc(b)}</li>`).join("")}</ul>`}</section>`).join("");
+  document.body.classList.add("print-slides"); window.print(); setTimeout(()=>document.body.classList.remove("print-slides"), 800); };
+function alertMsg(m){ console.warn(m); }
+
+/* ============ 14 SHARE ============ */
+let QRT = "page";
+const qrTarget = () => QRT === "paper" ? DOI_URL : (location.protocol.startsWith("http") ? location.origin + location.pathname : PAGE_URL);
+function drawQR(){ const u = qrTarget(); $("qrUrl").textContent = u;
+  if (!window.qrcode) return libMissing($("qr"), "QR code");
+  const q = qrcode(0, "M"); q.addData(u); q.make(); $("qr").innerHTML = q.createSvgTag({cellSize:6, margin:2, scalable:true}); }
+document.querySelectorAll("#qrSeg button").forEach(b => b.onclick = () => { QRT = b.dataset.qr; document.querySelectorAll("#qrSeg button").forEach(x => x.setAttribute("aria-pressed", x===b)); drawQR(); });
+$("qrDl").onclick = () => { const svg = $("qr").querySelector("svg"); if (!svg) return; const img = new Image();
+  img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 800; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0,0,800,800); x.drawImage(img, 0, 0, 800, 800); c.toBlob(b => download(`qr_${QRT}.png`, b)); };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg)); };
+const CITE = {
+ apa:"Nwosu, K., Fokam, J., Wanda, F., Mama, L., Orel, E., Ray, N., Meke, J., Tassegning, A., Takou, D., Mimbe, E., Stoll, B., Guillebert, J., Comte, E., Keiser, O., & Ciaffi, L. (2021). SARS-CoV-2 antibody seroprevalence and associated risk factors in an urban district in Cameroon. Nature Communications, 12, 5851. https://doi.org/10.1038/s41467-021-25946-0",
+ bib:`@article{nwosu2021yaounde,
+  title   = {SARS-CoV-2 antibody seroprevalence and associated risk factors in an urban district in Cameroon},
+  author  = {Nwosu, Kene and Fokam, Joseph and Wanda, Franck and Mama, Lucien and Orel, Erol and Ray, Nicolas and Meke, Jeanine and Tassegning, Armel and Takou, Desire and Mimbe, Eric and Stoll, Beat and Guillebert, Josselin and Comte, Eric and Keiser, Olivia and Ciaffi, Laura},
+  journal = {Nature Communications},
+  volume  = {12},
+  pages   = {5851},
+  year    = {2021},
+  doi     = {10.1038/s41467-021-25946-0}
+}`};
+let CT = "apa"; const drawCite = () => $("cite").textContent = CITE[CT];
+document.querySelectorAll("#citeSeg button").forEach(b => b.onclick = () => { CT = b.dataset.c; document.querySelectorAll("#citeSeg button").forEach(x => x.setAttribute("aria-pressed", x===b)); drawCite(); });
+$("citeCopy").onclick = async () => { try { await navigator.clipboard.writeText(CITE[CT]); $("citeCopy").textContent = "Copied"; setTimeout(()=>$("citeCopy").textContent = "Copy", 1500); } catch(e){} };
+
+/* ============ INIT ============ */
+buildHow();
+let startLang = "en"; try { startLang = localStorage.getItem("tyw_lang") || "en"; } catch(e){}
+applyLang(T[startLang] ? startLang : "en");
+drawForest(); updateCalc(); simLabels(); runSim(); drawQR(); drawCite();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+Alice: Welcome to Paper Explorer. Today: a door-to-door antibody survey in Yaoundé, Cameroon. Kene, can you set the scene?
+Kene: Sure. By late 2020, Cameroon had reported relatively few COVID-19 cases. But very few people were being tested, so nobody really knew how far the virus had spread.
+Alice: So how do you find out?
+Kene: You look for antibodies. They show that someone was infected in the past, even if they never felt sick. In October and November 2020, a team visited 180 randomly chosen households in the Cité Verte health district and tested 971 people with a finger-prick test.
+Alice: And what did they find?
+Kene: About 29 percent had antibodies.
+Alice: Almost a third of people!
+Kene: Yes. That's roughly 322 times more than the country's official case counts suggested at the time.
+Alice: Why such a big gap?
+Kene: Most likely because so few people were tested. And most infections went unnoticed: 64 percent of people with antibodies said they'd had no symptoms at all.
+Alice: Was it the same for everyone?
+Kene: Not quite. Men, people with obesity, and people living in households of six or more were more likely to have antibodies.
+Alice: And how sure can we be about that 29 percent?
+Kene: The raw result was a bit higher, about 31 percent. But tests make mistakes, so the team adjusted for that, using a check of the test on blood samples from before the pandemic. That brought it down to 29.
+Alice: So what's the takeaway?
+Kene: The virus had spread far more widely than the official numbers showed. But most people still hadn't been infected, so testing, prevention and vaccines still mattered.
+Alice: Thanks, Kene. You can explore the data yourself on this page.

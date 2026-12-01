@@ -1,0 +1,11 @@
+COVID-19 antibodies in Yaoundé. Here are the key findings from a door-to-door survey carried out in late 2020.
+In 2020, Cameroon reported relatively few COVID-19 cases. But few people were being tested. Antibody tests can show a past infection, even in people who never had symptoms. So the question was: how many people had really been infected?
+The team visited 180 randomly chosen households in the Cité Verte health district of Yaoundé, and tested 971 people aged five to eighty, with a finger-prick antibody test at home, in October and November 2020.
+The participants had a median age of 26. Fifty-seven percent were women. Most were students, informal workers or traders.
+The main finding: about 29 percent of people had antibodies to the COVID-19 virus, meaning a past infection.
+To get there, 31.1 percent tested positive. Reweighting to the city's age and sex mix gave 31.3 percent. Correcting for test errors gave 29.2 percent. The test itself was checked on 246 blood samples from before the pandemic.
+That is about 322 times the infection rate implied by official case counts. Roughly 126,000 of the district's 433,000 people had been infected, most likely unnoticed because few people were tested.
+Some groups were more likely to have antibodies: men, with 1.6 times the odds of women; people with obesity, with 1.8 times; and people in households of six or more, with 1.6 times. Differences by age were not statistically significant.
+Sixty-four percent of people with antibodies had no symptoms. The most common symptoms were fever, cough and headache. Only nine percent sought health care.
+There are limitations. Twenty-four percent of households declined to take part. Symptoms were recalled over seven to eight months. And the test's sensitivity came from hospital patients, so the true share may be even higher.
+What it means: the virus had spread widely, mostly unnoticed. But most people had still not been infected, so testing, prevention and vaccines remained important.
